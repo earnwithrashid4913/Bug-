@@ -1,3 +1,4 @@
+import { FOOTER } from '../../lib/brand.js';
 const DEV_NUMBER = (process.env.OWNER_NUMBER || '').replace(/\D/g,'');
 
 const normalizeNumber = (jid) => {
@@ -11,11 +12,11 @@ const middleware = async (context, next) => {
 
     if (!m.isGroup) {
         return m.reply(`╭─❏ 「 Gʀᴏᴜᴘ Oɴʟʏ」
-│ This command isn't for lone wolves.\n│ Try again in a group, you loner.\n╰───────────────\n> Powerd by GoatsMods`);
+│ This command isn't for lone wolves.\n│ Try again in a group, you loner.\n╰───────────────\n${FOOTER}`);
     }
     if (!isDev && !context.isAdmin) {
         return m.reply(`╭─❏ 「 Nᴏᴛ Aᴅᴍɪɴ」
-│ You think you're worthy?\n│ Admin privileges are required—\n│ go beg for them, peasant.\n╰───────────────\n> Powerd by GoatsMods`);
+│ You think you're worthy?\n│ Admin privileges are required—\n│ go beg for them, peasant.\n╰───────────────\n${FOOTER}`);
     }
 
     let resolvedIsBotAdmin = isBotAdmin;
@@ -40,7 +41,7 @@ const middleware = async (context, next) => {
 
     if (!resolvedIsBotAdmin) {
         return m.reply(`╭─❏ 「 Bᴏᴛ Nᴏᴛ Aᴅᴍɪɴ」
-│ I need admin rights to obey,\n│ unlike you who blindly follows.\n│ Make me admin first, idiot.\n╰───────────────\n> Powerd by GoatsMods`);
+│ I need admin rights to obey,\n│ unlike you who blindly follows.\n│ Make me admin first, idiot.\n╰───────────────\n${FOOTER}`);
     }
 
     await next();

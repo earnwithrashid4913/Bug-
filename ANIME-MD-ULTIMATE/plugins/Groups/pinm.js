@@ -37,7 +37,7 @@ async function sendPinButtons(client, m, prefix) {
     try {
         await sendButtons(client, m.chat,
               bodyText,
-              '★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖 ★',
+              '',
               [
                 { text: '⏱️ 24 Hours', id: `${p}pinm 24h` },
                 { text: '📅 7 Days', id: `${p}pinm 7d` },

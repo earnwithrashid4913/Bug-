@@ -683,7 +683,7 @@ export default async (client, m, chatUpdate, store) => {
                     text: String(textMsg ?? ''),
                     title: 'Anime-MD',
                     subtitle: '',
-                    footer: '★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖',
+                    footer: '',
                     interactiveButtons: [{ name: 'inapp_signup', buttonParamsJson: '{}' }],
                     ...options
                 });

@@ -121,6 +121,7 @@ import { smsg } from './handlers/smsg.js';
 import { getBannedUsers, banUser, mapLidToPhone, getPhoneFromLid } from './database/config.js';
 import { restoreFromGist, startBackupInterval, backupNow } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
+import { FOOTER } from './lib/brand.js';
 import { botname } from './config/settings.js';
 import { DateTime } from 'luxon';
 import { commands, totalCommands, commandsReady } from './handlers/commandHandler.js';
@@ -132,6 +133,27 @@ import './features/cleanup.js';
 import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
 
 process.env.FFMPEG_PATH = ffmpegInstaller.path;
+
+// Single outbound guard: every user-visible text/caption ends with FOOTER exactly once.
+const hasBrandFooter = (value) => {
+  if (typeof value !== 'string' || !value) return false;
+  const normalized = value.normalize('NFKC').toLowerCase();
+  return normalized.includes('only fixa') && normalized.includes('only goats');
+};
+const withBrandFooter = (content) => {
+  if (!content || typeof content !== 'object' || Array.isArray(content)) return content;
+  if (content.react || content.delete || content.poll || content.contacts) return content;
+  // Interactive chrome already carrying the footer counts as the one footer.
+  if (typeof content.footer === 'string' && hasBrandFooter(content.footer)) return content;
+  let out = content;
+  for (const key of ['text', 'caption']) {
+    const value = out[key];
+    if (typeof value !== 'string' || !value.trim() || hasBrandFooter(value)) continue;
+    if (out === content) out = { ...content };
+    out[key] = `${value.replace(/\s+$/, '')}\n\n${FOOTER}`;
+  }
+  return out;
+};
 
 const app = express();
 const port = Number(process.env.PORT) || Number(process.env.SERVER_PORT) || 3000;
@@ -998,7 +1020,7 @@ async function startToxic() {
             }
           }
         } catch {}
-        const result = await _origSend(target, content, options);
+        const result = await _origSend(target, withBrandFooter(content), options);
         try {
           const st = getCachedSettingsSync() || {};
           const on = st.stealth === true || st.stealth === 'true' || st.stealth === 1;
@@ -1484,7 +1506,7 @@ async function startToxic() {
           try { await client.newsletterFollow(CHANNEL_JID); } catch {}
         }
         console.log(chalk.green(`\n╭───(    `) + chalk.bold.cyan(`𝐀𝐧𝐢𝐦𝐞-𝐌𝐃`) + chalk.green(`    )───`));
-        console.log(chalk.green(`> `) + chalk.white(`POWERED BY GOATS MODS`));
+        console.log(chalk.green(`> `) + chalk.white(`Anime-MD`));
         console.log(chalk.green(`> ───≫ `) + chalk.yellow(`🚀 Connected Successfully`) + chalk.green(`<<───`));
         console.log(chalk.green(`> `) + chalk.white(`\`々\` 𝐒𝐭𝐚𝐭𝐮𝐬 : `) + chalk.green(`Started Successfully ✓`));
         console.log(chalk.green(`> `) + chalk.white(`\`々\` 𝐌𝐨𝐝𝐞 : `) + chalk.cyan(`${settingss.mode || 'public'}`));

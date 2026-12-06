@@ -13,7 +13,7 @@ export default async (context) => {
             return sendInteractive(client, m, `╭─❏ 「 DELETE 」
 │ Cannot delete this type of chat.
 ╰───────────────
-> ©𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`);
         }
 
         try {
@@ -31,7 +31,7 @@ export default async (context) => {
             await sendInteractive(client, m, `╭─❏ 「 DELETED 」
 │ Chat deleted.
 ╰───────────────
-> ©𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`);
         } catch (err) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             const msg = String(err?.message || err || '');
@@ -40,12 +40,12 @@ export default async (context) => {
 │ App state still syncing after connect.
 │ Wait a few seconds then try again.
 ╰───────────────
-> ©𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`);
             }
             await sendInteractive(client, m, `╭─❏ 「 ERROR 」
 │ Failed to delete chat.
 ╰───────────────
-> ©𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`);
+★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`);
         }
     });
 };

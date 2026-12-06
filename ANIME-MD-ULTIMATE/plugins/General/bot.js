@@ -86,7 +86,7 @@ export default {
         try {
             await sendButtons(client, m.chat,
               bodyText,
-              '★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖 ★',
+              '',
               [
                 { text: '𝐌𝐞𝐧𝐮', id: `${effectivePrefix}menu` },
                 { text: '𝐏𝐢𝐧𝐠', id: `${effectivePrefix}ping` },

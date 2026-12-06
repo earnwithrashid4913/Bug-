@@ -6,7 +6,7 @@ import fetch from 'node-fetch';
       'Accept': 'application/vnd.github.v3+json',
   };
 
-  const fmt = (lines) => lines.join('\n') + '\n> ©𝒏𝒐𝒘𝒆𝒓𝒆𝒅 𝒁𝒚 𝒙𝒉_𝒄𝒍𝒎𝒗𝒘𝒐𝒗';
+  const fmt = (lines) => lines.join('\n') + '\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖';
 
   export default async (context) => {
       const { client, m, text, prefix } = context;

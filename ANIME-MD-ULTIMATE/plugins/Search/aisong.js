@@ -17,7 +17,7 @@ export default {
 
         if (!prompt) {
             return sendInteractive(client, m, `╭─❏ 「 Eʀʀoʀ」
-│ Give me something to work with.\n│ Example: ${prefix}aisong a sad love song about rain\n╰───────────────\n> ©𝒯𝓎𝓌𝓂𝓃𝓁 𝒱𝒵 𝓽𝓵_𝓬𝓵𝓲𝓷𝓼𝓸𝓷`);
+│ Give me something to work with.\n│ Example: ${prefix}aisong a sad love song about rain\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`);
         }
 
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -37,16 +37,16 @@ export default {
                     fileName: 'song.mp3'
                 });
                 await sendInteractive(client, m, `╭─❏ 「 AI Sᴏɴɢ」
-│ Prompt: ${prompt}\n│ Generated successfully.\n╰───────────────\n> ©𝒯𝓎𝓌𝓂𝓃𝓁 𝒱𝒵 𝓽𝓵_𝓬𝓵𝓲𝓷𝓼𝓸𝓷`);
+│ Prompt: ${prompt}\n│ Generated successfully.\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`);
             } else {
                 const display = typeof result === 'string' ? result : JSON.stringify(result);
                 await sendInteractive(client, m, `╭─❏ 「 AI Sᴏɴɢ」
-│ Prompt: ${prompt}\n│ \n│ ${display}\n╰───────────────\n> ©𝒯𝓎𝓌𝓂𝓃𝓁 𝒱𝒵 𝓽𝓵_𝓬𝓵𝓲𝓷𝓼𝓸𝓷`);
+│ Prompt: ${prompt}\n│ \n│ ${display}\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`);
             }
         } catch {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             await sendInteractive(client, m, `╭─❏ 「 Fᴀɪʟᴇᴅ」
-│ Song generation failed. Try again.\n╰───────────────\n> ©𝒯𝓎𝓌𝓂𝓃𝓁 𝒱𝒵 𝓽𝓵_𝓬𝓵𝓲𝓷𝓼𝓸𝓷`);
+│ Song generation failed. Try again.\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`);
         }
     }
 };

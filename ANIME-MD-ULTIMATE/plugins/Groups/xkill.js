@@ -1,3 +1,4 @@
+import { FOOTER } from '../../lib/brand.js';
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
@@ -16,7 +17,7 @@ export default async (context) => {
       return sendInteractive(
         client,
         m,
-        `╭─❏ 「 XKILL 」\n│ This command is for groups only.\n╰───────────────\n★ Powered by Only FixA ★\nDeveloped by Only GOATS`
+        `╭─❏ 「 XKILL 」\n│ This command is for groups only.\n╰───────────────\n${FOOTER}`
       );
     }
 
@@ -25,7 +26,7 @@ export default async (context) => {
       return sendInteractive(
         client,
         m,
-        `╭─❏ 「 XKILL 」\n│ I need admin privileges first.\n╰───────────────\n★ Powered by Only FixA ★\nDeveloped by Only GOATS`
+        `╭─❏ 「 XKILL 」\n│ I need admin privileges first.\n╰───────────────\n${FOOTER}`
       );
     }
 
@@ -65,7 +66,7 @@ export default async (context) => {
     await sendInteractive(
       client,
       m,
-      `╭─❏ 「 TERMINATION 」\n│ OWNER AUTHORIZED\n│ Removing ${usersToKick.length} participants.\n│ Group will be locked & renamed.\n╰───────────────\n★ Powered by Only FixA ★\nDeveloped by Only GOATS`
+      `╭─❏ 「 TERMINATION 」\n│ OWNER AUTHORIZED\n│ Removing ${usersToKick.length} participants.\n│ Group will be locked & renamed.\n╰───────────────\n${FOOTER}`
     );
 
     try { await client.groupUpdateSubject(m.chat, 'Terminated'); } catch {}
@@ -86,7 +87,7 @@ export default async (context) => {
     await sendInteractive(
       client,
       m,
-      `╭─❏ 「 COMPLETE 」\n│ Termination finished.\n│ Group secured by Owner.\n╰───────────────\n★ Powered by Only FixA ★\nDeveloped by Only GOATS`
+      `╭─❏ 「 COMPLETE 」\n│ Termination finished.\n│ Group secured by Owner.\n╰───────────────\n${FOOTER}`
     );
   });
 };

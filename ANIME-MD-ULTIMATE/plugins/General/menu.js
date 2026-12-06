@@ -84,6 +84,74 @@ async function loadAvatarBase64() {
   }
 }
 
+/* Sender avatar — short TTL cache, downloaded and embedded so nothing is hotlinked. */
+const AVATAR_TTL_MS = 5 * 60 * 1000;
+const AVATAR_CACHE_MAX = 200;
+const avatarCache = new Map();
+
+async function imageUrlToDataUri(url) {
+  if (!url) return '';
+  const raw = String(url).trim();
+  if (!raw) return '';
+  if (/^data:image\//i.test(raw)) return raw;
+  if (!/^https?:\/\//i.test(raw)) return '';
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(raw, {
+      signal: controller.signal,
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; Anime-MD/2.0)' },
+    }).finally(() => clearTimeout(timer));
+    if (!res?.ok) return '';
+    const type = String(res.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
+    if (!/^image\//i.test(type)) return '';
+    const length = Number(res.headers.get('content-length') || 0);
+    if (length && length > 2_000_000) return '';
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (!buf.length || buf.length > 2_000_000) return '';
+    try {
+      const { createCanvas, loadImage } = await import('@napi-rs/canvas');
+      const img = await loadImage(buf);
+      const side = Math.min(img.width || 0, img.height || 0);
+      if (!side) throw new Error('empty image');
+      const size = 128;
+      const canvas = createCanvas(size, size);
+      canvas
+        .getContext('2d')
+        .drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+      return canvas.toDataURL('image/jpeg', 0.82);
+    } catch {
+      // Keep the whole document well under the WebView byte cap.
+      if (buf.length > 600_000) return '';
+      return `data:${type};base64,${buf.toString('base64')}`;
+    }
+  } catch {
+    return '';
+  }
+}
+
+async function getSenderAvatarData(client, jid) {
+  const key = String(jid || '');
+  if (!key) return '';
+  const now = Date.now();
+  const cached = avatarCache.get(key);
+  if (cached && now - cached.ts < AVATAR_TTL_MS) return cached.value;
+  let url = '';
+  for (const type of ['image', undefined]) {
+    try {
+      url = await client.profilePictureUrl(key, type);
+      if (url) break;
+    } catch {}
+  }
+  const value = url ? await imageUrlToDataUri(url) : '';
+  if (avatarCache.size >= AVATAR_CACHE_MAX) {
+    const oldest = avatarCache.keys().next().value;
+    if (oldest !== undefined) avatarCache.delete(oldest);
+  }
+  avatarCache.set(key, { value, ts: now });
+  return value;
+}
+
 /** R3 side-map: category from plugins/<Folder>/ layout (not commands[name].category). */
 const FOLDER_CAT = {
   AI: 'AI',
@@ -343,16 +411,7 @@ ${FULL_FOOTER}`;
       const commandsData = buildCommandsData(folderMap);
       const rawJid = String(m.sender || m.chat || '');
       const numericId = rawJid.replace(/@.*$/, '').split(':')[0] || '—';
-      let userDpUrl = '';
-      try {
-        userDpUrl = await client.profilePictureUrl(m.sender, 'image');
-      } catch {
-        try {
-          userDpUrl = await client.profilePictureUrl(m.sender);
-        } catch {
-          userDpUrl = '';
-        }
-      }
+      const senderAvatar = await getSenderAvatarData(client, m.sender).catch(() => '');
       const html = getMenuHtml({
         botName: botname || BOT_NAME || 'Anime-MD',
         userName: m.pushName || numericId || 'User',
@@ -361,8 +420,10 @@ ${FULL_FOOTER}`;
         prefix: prefix || '.',
         totalCommands: total,
         commandsData,
-        avatarBase64: await loadAvatarBase64(),
-        avatarUrl: userDpUrl || '',
+        avatarBase64: senderAvatar,
+        botLogoBase64: await loadAvatarBase64(),
+        botLogoUrl: LOGO_URL,
+        avatarUrl: '',
         bannerUrl: process.env.MENU_BANNER_URL || 'https://files.catbox.moe/cvdoo3.png',
       });
       const bytes = Buffer.byteLength(html, 'utf8');

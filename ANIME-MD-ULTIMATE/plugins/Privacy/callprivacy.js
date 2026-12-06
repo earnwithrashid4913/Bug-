@@ -8,7 +8,7 @@ export default async (context) => {
         const { client, m, args, prefix } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
-        const fmt = (msg) => `╭─❏ 「 CALL PRIVACY」\n│ ${msg}\n╰───────────────\n> ©𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧`;
+        const fmt = (msg) => `╭─❏ 「 CALL PRIVACY」\n│ ${msg}\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`;
         const options = ['all', 'known', 'none'];
         const value = (args[0] || '').toLowerCase();
 
@@ -34,7 +34,7 @@ export default async (context) => {
         try {
             await sendButtons(client, m.chat,
               bodyText,
-              '★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖 ★',
+              '',
               [
                 { text: 'All ✅', id: `${prefix}callprivacy all` },
                 { text: 'Known 👥', id: `${prefix}callprivacy known` },

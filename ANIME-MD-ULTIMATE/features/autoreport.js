@@ -1,3 +1,4 @@
+import { FOOTER } from '../lib/brand.js';
 import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
   import moment from 'moment-timezone';
   import { getGroupSettings } from '../database/config.js';
@@ -349,7 +350,7 @@ import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
           const totalMsg = gcUsers.reduce((s, u) => s + u.count, 0);
           const activeUsers = gcUsers.length;
 
-          const caption = `*[ 📊 ANIME-MD DAILY REPORT ]*\n\nGroup: ${groupName}\nMembers: ${members}\nTotal Messages: ${totalMsg.toLocaleString('en-US')}\nActive Users: ${activeUsers}\n\nPowered by Anime-MD Auto Report`;
+          const caption = `*[ 📊 ANIME-MD DAILY REPORT ]*\n\nGroup: ${groupName}\nMembers: ${members}\nTotal Messages: ${totalMsg.toLocaleString('en-US')}\nActive Users: ${activeUsers}\n\n${FOOTER}`;
 
           let topYappers;
           let activityData;

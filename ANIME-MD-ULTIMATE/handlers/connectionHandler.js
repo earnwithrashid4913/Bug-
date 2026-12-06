@@ -1,3 +1,4 @@
+import { FOOTER } from '../lib/brand.js';
 import { sendButtons } from '../utils/buttonHelper.js';
 import { Boom } from '@hapi/boom';
 import { DateTime } from 'luxon';
@@ -64,7 +65,7 @@ async function runTrialCheck(socket, userId, botJid) {
             '',
             '💳 Renew at *your-hosting.example* to keep using the bot.',
             '',
-            '_Anime-MD / GOATS MODS_'
+            `${FOOTER}`
           ].join('\n')
         });
     } catch {}
@@ -143,7 +144,7 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
               '',
               'Renew now at: your-hosting.example',
               '',
-              '- Anime-MD / GOATS MODS'
+              `${FOOTER}`
             ].join('\n')
           });
         } catch {}

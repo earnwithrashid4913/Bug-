@@ -50,7 +50,7 @@ export default async (context) => {
             try {
                 await sendButtons(client, m.chat,
               bodyText,
-              '★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖 ★',
+              '',
               [
                 { text: '𝐎𝐍', id: `${prefix}welcome on` },
                 { text: '𝐎𝐅𝐅', id: `${prefix}welcome off` }

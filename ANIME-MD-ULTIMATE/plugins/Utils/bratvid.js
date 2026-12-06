@@ -45,7 +45,7 @@ export default {
 
             const sticker = new Sticker(tempFile, {
                 pack: packname || 'p',
-                author: author || '𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧 [dev]',
+                author: author || 'Anime-MD',
                 type: StickerTypes.FULL,
                 categories: ['🤩', '🎉'],
                 id: '12345',

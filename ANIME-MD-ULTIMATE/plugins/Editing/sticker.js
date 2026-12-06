@@ -77,7 +77,7 @@ export default async (context) => {
 
                 const sticker = new Sticker(tempFile, {
                     pack: packname || 'Anime-MD',
-                    author: '𝐱𝐡_𝐜𝐥𝐢𝐧𝐭𝐨𝐧 [dev]',
+                    author: 'Anime-MD',
                     type: StickerTypes.FULL,
                     categories: ['🤩', '🎉'],
                     id: '12345',

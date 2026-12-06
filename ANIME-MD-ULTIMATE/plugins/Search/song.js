@@ -44,8 +44,7 @@ export default async (context) => {
                   `│🔗 *Video*: ${videoUrl}\n` +
                   `╰───────────────
 ★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★
-𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖\n` +
-                  `Powered by Anime-MD`;
+𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖\n`;
 
   await sendInteractive(client, m, formatStylishReply(response));
 };
