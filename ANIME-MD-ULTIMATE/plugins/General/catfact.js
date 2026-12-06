@@ -1,0 +1,26 @@
+import axios from 'axios';
+import { sendInteractive } from '../../lib/sendInteractive.js';
+
+export default {
+    name: 'catfact',
+    aliases: ['catfacts', 'meowfact'],
+    description: 'Get a random cat fact',
+    run: async (context) => {
+        const { client, m } = context;
+        await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
+        try {
+            const res = await axios.get('https://catfact.ninja/fact', { timeout: 8000 });
+            const f = res.data?.fact || 'Cats are superior. That\'s the only fact.';
+            await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
+            return sendInteractive(client, m, `╭─❏ 「 Cᴀᴛ Fᴀᴄᴛ」
+│
+│ 🐱 ${f}\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★
+𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`);
+        } catch {
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            return sendInteractive(client, m, `╭─❏ 「 Cᴀᴛ Fᴀᴄᴛ」
+│
+│ Even the cats won't talk to me right now.\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`);
+        }
+    }
+};

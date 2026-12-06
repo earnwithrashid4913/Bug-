@@ -34,3 +34,6 @@ Thumbs.db
 
 # User-supplied welcome videos (keep binary assets out of Git)
 /media/connection/*.mp4
+
+# Local scratch: only the extracted bot source is tracked
+anime-md-web-pairing/
