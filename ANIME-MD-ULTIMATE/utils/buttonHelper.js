@@ -25,7 +25,7 @@ function getUI(sock) {
  * @param {object} sock
  * @param {string} jid
  * @param {string} text
- * @param {string} footer
+ * @param {string} footer pass '' to omit the button-chrome footer (e.g. when the body already ends with FOOTER)
  * @param {Array<{text:string,id:string}>} buttons
  * @param {object} [opts]
  */
@@ -33,7 +33,9 @@ export async function sendButtons(sock, jid, text, footer = FOOTER, buttons = []
   const ui = getUI(sock);
   return ui.buttons(jid, {
     text: String(text || ''),
-    footer: footer || FOOTER,
+    // Only a missing footer falls back to FOOTER; an explicit '' keeps the chrome footer empty
+    // so body-carried footers are never rendered twice.
+    footer: typeof footer === 'string' ? footer : FOOTER,
     buttons: (buttons || []).map((b) => ({
       id: b.id || b.buttonId || '',
       text: b.text || b.displayText || b.buttonText?.displayText || 'Button',

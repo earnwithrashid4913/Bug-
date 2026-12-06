@@ -57,12 +57,12 @@ const sendGachaResult = async (client, m, nomor, negara, bendera, prefix) => {
 
     await sendButtons(client, m.chat,
               title,
-              '★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖')
-        .setThumbnail(THUMB,
+              '★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖',
               [
                 { text: '🔄 Generate New', id: `${prefix}virtualnumber` },
                 { text: '💬 Check OTP', id: `${prefix}virtualnumber otp ${nomor}` }
-              ]
+              ],
+              { quoted: m, image: THUMB }
             );
 };
 
@@ -84,12 +84,12 @@ const sendOtpResult = async (client, m, nomor, resData, prefix) => {
 
     await sendButtons(client, m.chat,
               title,
-              '★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖')
-        .setThumbnail(THUMB,
+              '★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖',
               [
                 { text: '🔄 Re-check OTP', id: `${prefix}virtualnumber otp ${nomor}` },
                 { text: '🆕 New Number', id: `${prefix}virtualnumber` }
-              ]
+              ],
+              { quoted: m, image: THUMB }
             );
 };
 

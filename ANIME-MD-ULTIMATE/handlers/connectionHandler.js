@@ -218,7 +218,7 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
             await sendButtons(socket, botJid,
               `*Bot is ready!*
 *Pick an option below to get started.*`,
-              '★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖 ★',
+              FOOTER,
               [
                 { text: '𝐌𝐞𝐧𝐮', id: `${effectivePrefix}menu` },
                 { text: '𝐒𝐞𝐭𝐭𝐢𝐧𝐠𝐬', id: `${effectivePrefix}settings` },
