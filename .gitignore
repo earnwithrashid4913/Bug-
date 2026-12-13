@@ -5,8 +5,11 @@ node_modules/
 .env
 .env.*
 !.env.example
+keys.js
+cookies.txt
 
-# WhatsApp/Baileys authentication state (contains credentials and private keys)
+# WhatsApp/Baileys authentication state (credentials and private keys)
+Session/
 session/
 auth_info*/
 *.session.json
@@ -16,8 +19,6 @@ auth_info*/
 *.pfx
 
 # Runtime data and logs
-data/*
-!data/.gitkeep
 logs/
 *.log
 npm-debug.log*
@@ -25,16 +26,16 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Build output
+web-pairing/.next/
+web-pairing/node_modules/
+web-pairing/.env*
+
 # OS/editor files
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
 
-/src/assets/images/*.jpg
-
-# User-supplied welcome videos (keep binary assets out of Git)
-/media/connection/*.mp4
-
-# Local scratch: only the extracted bot source is tracked
-anime-md-web-pairing/
+# Runtime data (created by the bot)
+data/

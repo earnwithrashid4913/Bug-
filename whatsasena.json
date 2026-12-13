@@ -1,0 +1,25 @@
+{
+  "settings": {
+    "prefix": "\".\"",
+    "mode": "\"public\"",
+    "botname": "\"ANIME-MD\"",
+    "startmessage": "true",
+    "chatbotpm": "false",
+    "autoview": "true",
+    "autoread": "false",
+    "antidelete": "false",
+    "stealth": "false",
+    "autoai": "false",
+    "toxicagent": "false",
+    "anticall": "false",
+    "antiviewonce": "false"
+  },
+  "group_settings": {},
+  "conversation_history": [],
+  "sudo_users": [],
+  "banned_users": [],
+  "allowed_users": [],
+  "warn_data": {},
+  "msg_store": {},
+  "lid_phone": {}
+}

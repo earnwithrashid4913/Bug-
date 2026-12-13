@@ -1,6 +1,0 @@
-{
-  "name": "ANIME MD WhatsApp Bot",
-  "description": "WhatsApp bot with Telegram-first isolated multi-user pairing, protected identity, and interactive command directory.",
-  "requestFramePermissions": [],
-  "majorCapabilities": []
-}
