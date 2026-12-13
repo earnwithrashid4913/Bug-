@@ -44,7 +44,7 @@ export default {
                 const res = await fetch('https://catbox.moe/user/api.php', {
                     method: 'POST',
                     body: form,
-                    headers: { 'User-Agent': 'ToxicMD/1.0' }
+                    headers: { 'User-Agent': 'AnimeMD/1.0' }
                 });
 
                 const text = (await res.text()).trim();
@@ -63,7 +63,7 @@ export default {
                     const fallbackRes = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', {
                         method: 'POST',
                         body: fallbackForm,
-                        headers: { 'User-Agent': 'ToxicMD/1.0' }
+                        headers: { 'User-Agent': 'AnimeMD/1.0' }
                     });
 
                     const fallbackText = (await fallbackRes.text()).trim();

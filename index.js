@@ -398,12 +398,6 @@ function isDevNumber(jid) {
   if (!jid) return false;
   const normalized = normalizeNumber(jid);
   if (!String(jid).endsWith('@lid') && normalized === DEV_NUMBER) return true;
-  try {
-    if (typeof globalThis.getCachedUsername === "function") {
-      const uname = globalThis.getCachedUsername(jid);
-      if (uname && String(uname).toLowerCase() === "GOATS MODS") return true;
-    }
-  } catch {}
   return false;
 }
 

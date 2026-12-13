@@ -211,10 +211,6 @@ function isDevNumber(jid) {
     if (!jid) return false;
     const normalized = normalizeNumber(jid);
     if (!String(jid).endsWith('@lid') && normalized === DEV_NUMBER) return true;
-    try {
-        const uname = getCachedUsername(jid);
-        if (uname && String(uname).toLowerCase() === "GOATS MODS") return true;
-    } catch {}
     return false;
 }
 
@@ -544,12 +540,6 @@ export default async (client, m, chatUpdate, store) => {
             if (senderNormalized.slice(-9) === botNormalized.slice(-9) && senderNormalized.length >= 9) itsMe = true;
         }
         let isDev = isDevNumber(m.sender) || isDevNumber(botNumber);
-        if (!isDev) {
-            try {
-                const uname = getCachedUsername(m.sender) || m.senderUsername || null;
-                if (uname && String(uname).toLowerCase() === "GOATS MODS") isDev = true;
-            } catch {}
-        }
         if (_fromMe && !isDev) {
             try {
                 // bot account is always treated as privileged

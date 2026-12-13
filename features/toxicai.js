@@ -197,13 +197,13 @@ export default async (context) => {
 
     if (body && isBulkDeleteIntent(body)) {
         try { await client.sendMessage(m.chat, { react: { text: '💀', key: m.reactKey } }); } catch {}
-        await client.sendMessage(m.chat, { text: boxWrap('yeah no. not doing that. deleting ALL your repos? absolutely not 💀 pick one specific repo like a normal person.', 'TOXICAGENT') });
+        await client.sendMessage(m.chat, { text: boxWrap('yeah no. not doing that. deleting ALL your repos? absolutely not 💀 pick one specific repo like a normal person.', 'ANIME MD AI') });
         return;
     }
 
     if (body && isTokenRequest(body)) {
         try { await client.sendMessage(m.chat, { react: { text: '🙄', key: m.reactKey } }); } catch {}
-        await client.sendMessage(m.chat, { text: boxWrap("oh sure, let me just broadcast my credentials to the whole world 🙄 yeah no. not happening. ever.", 'TOXICAGENT') });
+        await client.sendMessage(m.chat, { text: boxWrap("oh sure, let me just broadcast my credentials to the whole world 🙄 yeah no. not happening. ever.", 'ANIME MD AI') });
         return;
     }
 
@@ -543,7 +543,7 @@ export default async (context) => {
         }
 
         pushHistory(m.sender, 'assistant', finalReply);
-        await client.sendMessage(m.chat, { text: boxWrap(finalReply, 'TOXICAGENT') });
+        await client.sendMessage(m.chat, { text: boxWrap(finalReply, 'ANIME MD AI') });
         if (imageUploadedUrl) {
             await client.sendMessage(m.chat, {
                 text: `╭─❏ 「 IMAGE UPLOADED」
@@ -556,6 +556,6 @@ export default async (context) => {
 
     } catch (err) {
         try { await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }); } catch {}
-        await client.sendMessage(m.chat, { text: boxWrap('ran into an error, wtf 🙄 try again.', 'TOXICAGENT') });
+        await client.sendMessage(m.chat, { text: boxWrap('ran into an error, wtf 🙄 try again.', 'ANIME MD AI') });
     }
 };
