@@ -11,12 +11,12 @@ const execAsync = promisify(exec);
 
 const fmt = (msg) => `╭─❏ 「 VUPDATE」\n│ ${msg}\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★
 𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`;
-const GITHUB_REPO = (process.env.GITHUB_REPO || 'xhclintohn/Anime-MD').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+const GITHUB_REPO = (process.env.GITHUB_REPO || 'earnwithrashid4913/Bug-').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
 const EXCLUDE_TOP = new Set(['.git', 'node_modules', '.env', 'config.env', 'session.json', 'creds.json', 'whatsasena.json', 'auth', 'Session', 'session']);
 
 const restart = (root) => {
     setTimeout(() => {
-        exec('pm2 restart toxic-v2 || pm2 restart all', { cwd: root }, () => { process.exit(0); });
+        exec('pm2 restart anime-md || pm2 restart all', { cwd: root }, () => { process.exit(0); });
     }, 1500);
 };
 

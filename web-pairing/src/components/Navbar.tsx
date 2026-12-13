@@ -33,9 +33,12 @@ export function Navbar() {
     <header className="fixed inset-x-0 top-0 z-50">
       <nav className="glass mx-auto mt-3 flex max-w-6xl items-center justify-between rounded-2xl px-4 py-3 sm:px-6" aria-label="Main">
         <a href="#top" className="flex items-center gap-2 font-bold tracking-wide">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-linear-to-br from-neon to-aqua text-sm font-black text-void">A</span>
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-linear-to-br from-neon to-volt text-sm font-black text-void">A</span>
           <span>
             ANIME<span className="text-neon-soft">-MD</span>
+          </span>
+          <span className="hidden rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400 sm:inline">
+            Only FiXa
           </span>
         </a>
         <div className="hidden items-center gap-6 text-sm text-slate-300 md:flex">

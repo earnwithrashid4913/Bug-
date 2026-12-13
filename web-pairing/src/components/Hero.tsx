@@ -33,12 +33,12 @@ export function Hero() {
       <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
         <div className="animate-rise">
           <span className="mb-5 inline-block rounded-full border border-neon/40 bg-neon/10 px-4 py-1 text-xs uppercase tracking-[0.25em] text-neon-soft">
-            Web Pairing
+            Web Pairing · Only FiXa
           </span>
           <h1 className="text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
             <span className="text-gradient">ANIME-MD</span>
           </h1>
-          <p className="mt-4 text-lg font-medium text-aqua">ANIME-MD — Next Generation WhatsApp Automation</p>
+          <p className="mt-4 text-lg font-medium text-aqua">Only FiXa · Only GOATS</p>
           <p className="mt-4 max-w-xl text-slate-300">
             Link your WhatsApp account straight from the browser. Enter your number, get an official pairing code, and
             type it into WhatsApp&apos;s <em>Linked devices</em> screen. No QR scanning required.

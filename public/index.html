@@ -1,110 +1,228 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Notification</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANIME-MD — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            background-image: url('https://files.catbox.moe/cv6puq.jpg');
-            background-color: #0a1a2f; /* Dark blue fallback */
-            background-size: cover;
-            background-position: center;
-            font-family: 'Roboto', sans-serif; /* Clean, professional font */
-            color: #e0e7ff; /* Light text for contrast */
-        }
-        
-        .container {
-            max-width: 800px;
-            margin: 40px auto;
-            padding: 25px;
-            background: linear-gradient(145deg, rgba(10, 26, 47, 0.95), rgba(30, 58, 138, 0.95)); /* Dark blue gradient */
-            border: 1px solid #1e3a8a; /* Deep blue border */
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0, 188, 212, 0.2); /* Subtle cyan glow */
-        }
-        
-        h1 {
-            color: #00bcd4; /* Cyan for vibrancy */
-            font-size: 38px;
-            font-weight: 700;
-            margin-bottom: 15px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            text-shadow: 0 0 8px rgba(0, 188, 212, 0.3); /* Subtle glow */
-        }
-        
-        .beautified-text {
-            color: #e0e7ff; /* Light blue-white for readability */
-            font-size: 24px;
-            font-weight: 400;
-            line-height: 1.5;
-            margin-bottom: 25px;
-        }
-        
-        .beautified-text span {
-            color: #00bcd4; /* Cyan for emphasis */
-            font-weight: 700;
-        }
-        
-        .icons {
-            margin-top: 25px;
-            display: flex;
-            gap: 20px;
-        }
-        
-        .icons a {
-            display: inline-block;
-            padding: 12px;
-            background: linear-gradient(145deg, #1e3a8a, #0a1a2f); /* Blue gradient button */
-            border: 2px solid #00bcd4; /* Cyan border */
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0, 188, 212, 0.3);
-            transition: all 0.3s ease;
-        }
-        
-        .icons a:hover {
-            transform: translateY(-2px); /* Lift effect */
-            box-shadow: 0 4px 15px rgba(0, 188, 212, 0.5); /* Stronger cyan glow */
-            background: linear-gradient(145deg, #2b6cb0, #1e3a8a); /* Lighter gradient */
-        }
-        
-        .icons img {
-            width: 64px; /* Large buttons */
-            height: 64px;
-            filter: drop-shadow(0 0 5px rgba(0, 188, 212, 0.3)); /* Subtle cyan shadow */
+        :root {
+            --void: #07030f;
+            --panel: rgba(24, 12, 44, 0.66);
+            --line: rgba(168, 85, 247, 0.22);
+            --neon: #a855f7;
+            --aqua: #22d3ee;
+            --rose: #f472b6;
+            --text: #ece7fb;
+            --muted: #a89ec4;
         }
 
-        @media (max-width: 600px) {
-            .container {
-                margin: 20px;
-                padding: 20px;
-            }
-            h1 {
-                font-size: 30px;
-            }
-            .beautified-text, .beautified-text span {
-                font-size: 20px;
-            }
-            .icons img {
-                width: 48px; /* Slightly smaller for mobile */
-                height: 48px;
-            }
-            .icons a {
-                padding: 10px;
-            }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(48rem 34rem at 88% -8%, rgba(168, 85, 247, 0.28), transparent 62%),
+                radial-gradient(40rem 30rem at -8% 18%, rgba(34, 211, 238, 0.16), transparent 60%),
+                radial-gradient(36rem 26rem at 50% 118%, rgba(244, 114, 182, 0.14), transparent 62%),
+                var(--void);
+            color: var(--text);
+            font-family: 'Space Grotesk', system-ui, sans-serif;
+            overflow-x: hidden;
         }
+
+        .grid-lines {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(168, 85, 247, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(168, 85, 247, 0.07) 1px, transparent 1px);
+            background-size: 46px 46px;
+            mask-image: radial-gradient(ellipse at 50% 25%, black 18%, transparent 74%);
+            -webkit-mask-image: radial-gradient(ellipse at 50% 25%, black 18%, transparent 74%);
+        }
+
+        .wrap { position: relative; z-index: 1; width: 100%; max-width: 980px; margin: 0 auto; padding: 26px 20px 44px; }
+
+        /* top bar */
+        .topbar {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px;
+            padding: 12px 16px; border-radius: 16px;
+            background: var(--panel); border: 1px solid var(--line);
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 18px 46px -26px rgba(88, 28, 135, 0.9);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.4px; }
+        .mark {
+            display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px;
+            font-weight: 700; color: #0a0416;
+            background: linear-gradient(135deg, var(--aqua), var(--neon) 62%, var(--rose));
+            box-shadow: 0 8px 22px -10px rgba(168, 85, 247, 0.9);
+        }
+        .brand span.dim { color: var(--muted); font-weight: 500; }
+        .pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 12px; border-radius: 999px; font-size: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04);
+            color: #ddd6f3; white-space: nowrap;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.16); }
+        .dot.live { background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18); }
+        .dot.down { background: #f43f5e; box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.18); }
+
+        /* hero */
+        .hero {
+            margin-top: 22px; padding: 30px 26px; border-radius: 22px;
+            background: linear-gradient(160deg, rgba(38, 18, 66, 0.82), rgba(12, 6, 24, 0.86));
+            border: 1px solid var(--line);
+            box-shadow: 0 30px 70px -40px rgba(88, 28, 135, 0.95);
+            position: relative; overflow: hidden;
+        }
+        .hero::after {
+            content: ''; position: absolute; inset: -40% -10% auto auto; width: 320px; height: 320px;
+            background: conic-gradient(from 120deg, rgba(34, 211, 238, 0.35), rgba(168, 85, 247, 0.35), rgba(244, 114, 182, 0.32), rgba(34, 211, 238, 0.35));
+            filter: blur(60px); opacity: 0.5; pointer-events: none;
+        }
+        .eyebrow {
+            display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+            letter-spacing: 0.34em; text-transform: uppercase; color: var(--aqua);
+            padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(34, 211, 238, 0.35);
+            background: rgba(34, 211, 238, 0.08);
+        }
+        h1 { margin: 16px 0 10px; font-size: clamp(30px, 6vw, 46px); line-height: 1.05; letter-spacing: -0.6px; }
+        h1 em {
+            font-style: normal;
+            background: linear-gradient(100deg, #c084fc, #60a5fa 45%, #22d3ee 72%, #f472b6);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .lede { max-width: 560px; color: #cfc7e8; font-size: 15px; line-height: 1.65; }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+            padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04);
+            transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+        .btn:hover { transform: translateY(-2px); border-color: rgba(34, 211, 238, 0.6); color: var(--aqua); }
+        .btn.solid {
+            border: none; color: #fff;
+            background: linear-gradient(120deg, #9333ea, #6366f1 55%, #0ea5e9);
+            box-shadow: 0 14px 34px -14px rgba(147, 51, 234, 0.9);
+        }
+        .btn.solid:hover { color: #fff; filter: brightness(1.08); }
+
+        /* stat cards */
+        .grid { display: grid; gap: 12px; margin-top: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (min-width: 760px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        .card {
+            position: relative; padding: 16px 16px 15px; border-radius: 16px; overflow: hidden;
+            background: var(--panel); border: 1px solid var(--line);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        }
+        .card::before {
+            content: ''; position: absolute; inset: 0 0 auto 0; height: 2px;
+            background: linear-gradient(90deg, var(--aqua), var(--neon), var(--rose));
+            opacity: 0.8;
+        }
+        .card .label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+        .card .value { margin-top: 8px; font-size: 24px; font-weight: 700; letter-spacing: -0.4px; word-break: break-word; }
+        .card .hint { margin-top: 4px; font-size: 11px; color: #8f86ab; }
+
+        /* command chips */
+        .section { margin-top: 26px; }
+        .section h2 { font-size: 18px; letter-spacing: -0.2px; }
+        .section p.sub { margin-top: 5px; color: var(--muted); font-size: 13px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .chip {
+            font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #e7e1f8;
+            padding: 8px 13px; border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(168, 85, 247, 0.26);
+        }
+
+        footer {
+            margin-top: 32px; padding-top: 20px; text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.07); color: var(--muted); font-size: 12.5px;
+        }
+        footer .foot-brand { font-size: 13px; line-height: 1.7; color: #d6cdf0; letter-spacing: 0.4px; }
+        footer .copy { margin-top: 8px; font-size: 11.5px; color: #7d7398; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Anime-MD Activated</h1>
-        <p class="beautified-text">Connection established. You’ve <span>successfully</span> linked to the <span>Anime-MD WhatsApp bot</span>. System is <span>fully operational</span> and ready to dominate.</p>
-        
-        <div class="icons">
-            <a href="https://github.com/Toxic-v2"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v7/icons/github.svg" alt="GitHub profile link"></a>
-            <a href="https://wa.me/254735342808"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v7/icons/whatsapp.svg" alt="WhatsApp contact link"></a>
-        </div>
-        <p>© <script>document.write(new Date().getFullYear());</script> <span style="color: #00bcd4;">Anime-MD</span></p>
+    <div class="grid-lines" aria-hidden="true"></div>
+
+    <div class="wrap">
+        <header class="topbar">
+            <div class="brand">
+                <span class="mark">A</span>
+                <span>ANIME<span class="dim">-MD</span></span>
+            </div>
+            <span class="pill" role="status">
+                <span class="dot" id="statusDot"></span>
+                <span id="statusText">Checking status…</span>
+            </span>
+        </header>
+
+        <section class="hero">
+            <span class="eyebrow">Connection established</span>
+            <h1>ANIME-MD <em>Activated</em></h1>
+            <p class="lede">
+                Your WhatsApp account is linked. The bot is running and ready to answer commands.
+                Open WhatsApp and send a message to the bot number to start.
+            </p>
+            <div class="actions">
+                <a class="btn solid" href="https://github.com/earnwithrashid4913/Bug-" target="_blank" rel="noopener">
+                    Open repository <span aria-hidden="true">→</span>
+                </a>
+                <a class="btn" href="#commands">Command list</a>
+            </div>
+        </section>
+
+        <section class="grid" aria-label="Live status">
+            <div class="card">
+                <div class="label">Status</div>
+                <div class="value" id="statStatus">—</div>
+                <div class="hint">server heartbeat</div>
+            </div>
+            <div class="card">
+                <div class="label">Uptime</div>
+                <div class="value" id="statUptime">—</div>
+                <div class="hint">since last restart</div>
+            </div>
+            <div class="card">
+                <div class="label">Bot name</div>
+                <div class="value" id="statBot">ANIME-MD</div>
+                <div class="hint">from settings</div>
+            </div>
+            <div class="card">
+                <div class="label">Prefix</div>
+                <div class="value" id="statPrefix">.</div>
+                <div class="hint">command trigger</div>
+            </div>
+        </section>
+
+        <section class="section" id="commands">
+            <h2>Quick commands</h2>
+            <p class="sub">Send these in any WhatsApp chat where the bot is present.</p>
+            <div class="chips">
+                <span class="chip">.menu</span>
+                <span class="chip">.ping</span>
+                <span class="chip">.alive</span>
+                <span class="chip">.bancheck 9200000000</span>
+                <span class="chip">.darkgpt</span>
+                <span class="chip">.vv</span>
+                <span class="chip">.settings</span>
+            </div>
+        </section>
+
+        <footer>
+            <div class="foot-brand">★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★<br>𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖</div>
+            <div class="copy">© <span id="year"></span> ANIME-MD · Not affiliated with WhatsApp or Meta.</div>
+        </footer>
     </div>
+
+    <script src="script.js"></script>
 </body>
 </html>

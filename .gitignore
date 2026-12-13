@@ -30,6 +30,7 @@ pnpm-debug.log*
 web-pairing/.next/
 web-pairing/node_modules/
 web-pairing/.env*
+web-pairing/tsconfig.tsbuildinfo
 
 # OS/editor files
 .DS_Store

@@ -18,14 +18,14 @@ export default {
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
         await client.sendMessage(m.chat, { react: { text: '🤖', key: m.reactKey } });
 
-        const xhClintonPaths = [
+        const menuAudioPaths = [
             path.join(__dirname, 'GOATS MODS'),
             path.join(process.cwd(), 'GOATS MODS'),
             path.join(__dirname, '..', 'GOATS MODS')
         ];
 
         let audioFolder = null;
-        for (const folderPath of xhClintonPaths) {
+        for (const folderPath of menuAudioPaths) {
             if (fs.existsSync(folderPath)) { audioFolder = folderPath; break; }
         }
 

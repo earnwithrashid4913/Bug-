@@ -10,7 +10,8 @@ export default {
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
     try {
-      const repoUrl = 'https://api.github.com/repos/xhclintohn/Anime-MD';
+      const repo = (process.env.GITHUB_REPO || 'earnwithrashid4913/Bug-').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+      const repoUrl = `https://api.github.com/repos/${repo}`;
       const response = await fetch(repoUrl);
       const repoData = await response.json();
 

@@ -16,7 +16,7 @@ import fetch from 'node-fetch';
           return sendInteractive(client, m, fmt([
               '╭─❗ 「 GitHub Stalker 」',
               '│ Usage: ' + prefix + 'github <username>',
-              '│ Example: ' + prefix + 'github xhclintohn',
+              '│ Example: ' + prefix + 'github earnwithrashid4913',
               '╰───────────────',
           ]));
       }

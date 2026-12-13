@@ -1,22 +1,57 @@
-fetch('/settings.js')
-  .then(response => response.text())
-  .then(data => {
-    console.log('Received settings data:', data);
-    const settings = JSON.parse(data.replace(/module.exports = /, ''));
-    console.log('Parsed settings:', settings);
-   
+// Live status for the ANIME-MD dashboard.
+const statusDot = document.getElementById('statusDot');
+const statusText = document.getElementById('statusText');
+const statStatus = document.getElementById('statStatus');
+const statUptime = document.getElementById('statUptime');
+const statBot = document.getElementById('statBot');
+const statPrefix = document.getElementById('statPrefix');
 
-   
-    const container = document.querySelector('.container');
+document.getElementById('year').textContent = String(new Date().getFullYear());
 
-    
-    const statusSection = document.createElement('div');
-    statusSection.innerHTML = `
-      <h2>BOT STATUS</h2>
-      <p>BOT NAME: ${settings.botname}</p>
-      <p>MODE: ${settings.mode}</p>
-      <p>PREFIX: ${settings.prefix}</p>
-    `;
-    container.appendChild(statusSection);
-  })
-  .catch(error => console.error('Error fetching settings:', error));
+function setStatus(mode, label) {
+  if (!statusDot || !statusText) return;
+  statusDot.className = 'dot' + (mode === 'live' ? ' live' : mode === 'down' ? ' down' : '');
+  statusText.textContent = label;
+  if (statStatus) statStatus.textContent = mode === 'live' ? 'Online' : mode === 'down' ? 'Offline' : 'Unknown';
+}
+
+function formatUptime(seconds) {
+  const total = Math.max(0, Math.floor(Number(seconds) || 0));
+  const d = Math.floor(total / 86400);
+  const h = Math.floor((total % 86400) / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  if (d > 0) return `${d}d ${h}h`;
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m`;
+}
+
+async function refreshStatus() {
+  try {
+    const res = await fetch('/health', { cache: 'no-store' });
+    if (!res.ok) throw new Error('bad status ' + res.status);
+    const data = await res.json();
+    setStatus('live', 'Service online');
+    if (statUptime) statUptime.textContent = formatUptime(data.uptime);
+  } catch {
+    setStatus('down', 'Server offline');
+    if (statUptime) statUptime.textContent = '—';
+  }
+}
+
+async function loadSettings() {
+  try {
+    const res = await fetch('/settings.js', { cache: 'no-store' });
+    if (!res.ok) return;
+    const raw = await res.text();
+    const json = raw.replace(/^\s*(module\.exports|export default)\s*=\s*/, '').trim().replace(/;?\s*$/, '');
+    const settings = JSON.parse(json);
+    if (settings.botname && statBot) statBot.textContent = settings.botname;
+    if (settings.prefix && statPrefix) statPrefix.textContent = settings.prefix;
+  } catch {
+    /* settings endpoint is optional */
+  }
+}
+
+refreshStatus();
+loadSettings();
+setInterval(refreshStatus, 15000);

@@ -16,7 +16,7 @@ export default {
         if (!text) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             return sendInteractive(client, m, `╭─❏ 「 IQC」
-│ What am i, a mind reader?\n│ @` + m.sender.split('@')[0] + '! you forgot the text, genius.\n│ Example: ' + prefix + 'iqc Hello Clinton\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖', { mentions: [m.sender] });
+│ What am i, a mind reader?\n│ @` + m.sender.split('@')[0] + '! you forgot the text, genius.\n│ Example: ' + prefix + 'iqc Hello Anime-MD\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖', { mentions: [m.sender] });
         }
 
         try {

@@ -46,7 +46,10 @@ export default function HomePage() {
 
           <section id="features" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <Reveal className="mb-10 text-center">
-              <h2 className="text-3xl font-black text-white">Why ANIME-MD Web Pairing</h2>
+              <h2 className="text-3xl font-black text-white">
+                Why <span className="text-gradient">ANIME-MD</span> Web Pairing
+              </h2>
+              <p className="mt-2 text-slate-400">Built for speed, safety and a clean look.</p>
             </Reveal>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {FEATURES.map((f, i) => (
@@ -65,10 +68,14 @@ export default function HomePage() {
         </main>
 
         <footer className="border-t border-white/5 px-4 py-10 text-center text-sm text-slate-500">
-          <p className="font-semibold text-slate-300">
+          <p className="font-semibold tracking-wide text-slate-200">
             ANIME<span className="text-neon-soft">-MD</span>
           </p>
-          <p className="mt-1">ANIME-MD — Next Generation WhatsApp Automation</p>
+          <p className="mt-3 text-[13px] leading-7 tracking-wide text-slate-300">
+            ★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★
+            <br />
+            𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖
+          </p>
           <p className="mt-3 text-xs">Not affiliated with or endorsed by WhatsApp or Meta.</p>
         </footer>
       </div>

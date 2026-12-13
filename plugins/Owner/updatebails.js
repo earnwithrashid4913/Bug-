@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 
 const execAsync = promisify(exec);
-const BAILEYS_SPEC = '@whiskeysockets/baileys@github:xhclintohn/Baileys#test';
+const BAILEYS_SPEC = '@whiskeysockets/baileys@latest';
 
 function readBaileysVersion(root) {
     try {

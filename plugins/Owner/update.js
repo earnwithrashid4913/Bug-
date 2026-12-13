@@ -10,9 +10,9 @@ import path from 'path';
 const execAsync = promisify(exec);
 const fmt = (msg) => `╭─❏ 「 UPDATE」\n│ ${msg}\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★
 𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`;
-const REPO = (process.env.GITHUB_REPO || 'xhclintohn/Anime-MD').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+const REPO = (process.env.GITHUB_REPO || 'earnwithrashid4913/Bug-').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
 const SKIP = new Set(['.git','node_modules','.env','config.env','session.json','creds.json','auth','Session','session']);
-const doRestart = (root) => { setTimeout(() => exec('pm2 restart toxic-v2 || pm2 restart all', { cwd: root }, () => process.exit(0)), 1500); };
+const doRestart = (root) => { setTimeout(() => exec('pm2 restart anime-md || pm2 restart all', { cwd: root }, () => process.exit(0)), 1500); };
 
 async function performGitUpdate(client, m, opts, root) {
     await sendInteractive(client, m, fmt('Git repo — pulling latest code...'));

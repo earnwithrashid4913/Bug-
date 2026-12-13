@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-void: #06030d;
-  --color-ink: #0d0719;
-  --color-panel: #130b24;
-  --color-neon: #a855f7;
-  --color-neon-soft: #c084fc;
-  --color-volt: #3b82f6;
-  --color-aqua: #22d3ee;
-  --color-sakura: #f472b6;
+  --color-void: #070410;
+  --color-ink: #100a1f;
+  --color-panel: #170f2b;
+  --color-neon: #ff3d81;
+  --color-neon-soft: #ff8fb4;
+  --color-volt: #ffb020;
+  --color-aqua: #5eead4;
+  --color-sakura: #a855f7;
   --font-display: "Trebuchet MS", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --animate-float: float 7s ease-in-out infinite;
   --animate-drift: drift 14s linear infinite;
@@ -57,36 +57,57 @@ html {
 
 body {
   background: var(--color-void);
-  color: #e9e4f5;
+  color: #f1ebf7;
   font-family: var(--font-display);
   min-height: 100vh;
   overflow-x: hidden;
 }
 
-::selection { background: rgba(168, 85, 247, 0.45); }
+::selection { background: rgba(255, 61, 129, 0.45); }
 
 .bg-scene {
   background:
-    radial-gradient(60rem 40rem at 85% -10%, rgba(168, 85, 247, 0.22), transparent 60%),
-    radial-gradient(50rem 36rem at -10% 20%, rgba(59, 130, 246, 0.16), transparent 60%),
-    radial-gradient(40rem 30rem at 50% 110%, rgba(34, 211, 238, 0.1), transparent 60%),
+    radial-gradient(58rem 38rem at 88% -12%, rgba(255, 61, 129, 0.24), transparent 62%),
+    radial-gradient(46rem 34rem at -8% 16%, rgba(255, 176, 32, 0.14), transparent 60%),
+    radial-gradient(44rem 32rem at 52% 112%, rgba(94, 234, 212, 0.12), transparent 62%),
     var(--color-void);
 }
 
 .grid-lines {
   background-image:
-    linear-gradient(rgba(168, 85, 247, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(168, 85, 247, 0.07) 1px, transparent 1px);
+    linear-gradient(rgba(255, 61, 129, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 61, 129, 0.07) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 75%);
 }
 
 .glass {
-  background: linear-gradient(160deg, rgba(30, 16, 54, 0.62), rgba(14, 8, 28, 0.72));
+  background: linear-gradient(160deg, rgba(33, 18, 56, 0.66), rgba(13, 8, 24, 0.78));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(168, 85, 247, 0.22);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 20px 50px -20px rgba(88, 28, 135, 0.55);
+  border: 1px solid rgba(255, 61, 129, 0.2);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset, 0 20px 50px -20px rgba(120, 20, 70, 0.55);
+}
+
+.tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  padding: 1rem;
+  background: linear-gradient(165deg, rgba(38, 20, 60, 0.72), rgba(12, 7, 22, 0.82));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.tile:hover { transform: translateY(-2px); border-color: rgba(255, 61, 129, 0.4); }
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: auto -30% -60% auto;
+  width: 8rem;
+  height: 8rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 61, 129, 0.28), transparent 70%);
+  pointer-events: none;
 }
 
 .glow-border { position: relative; }
@@ -96,7 +117,7 @@ body {
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.8), rgba(59, 130, 246, 0.3), rgba(34, 211, 238, 0.7));
+  background: linear-gradient(135deg, rgba(255, 61, 129, 0.85), rgba(255, 176, 32, 0.35), rgba(94, 234, 212, 0.7));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -105,7 +126,7 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(100deg, #c084fc, #60a5fa 45%, #22d3ee 70%, #c084fc);
+  background: linear-gradient(100deg, #ff8fb4, #ffb020 45%, #5eead4 70%, #ff8fb4);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -114,22 +135,22 @@ body {
 }
 
 .btn-neon {
-  background: linear-gradient(120deg, #9333ea, #6366f1 55%, #0ea5e9);
-  box-shadow: 0 10px 30px -10px rgba(147, 51, 234, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+  background: linear-gradient(120deg, #ff3d81, #f0529a 48%, #ffb020);
+  box-shadow: 0 10px 30px -10px rgba(255, 61, 129, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
   transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 .btn-neon:hover:not(:disabled) {
   transform: translateY(-2px);
   filter: brightness(1.1);
-  box-shadow: 0 16px 38px -10px rgba(168, 85, 247, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+  box-shadow: 0 16px 38px -10px rgba(255, 61, 129, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
 }
 .btn-neon:active:not(:disabled) { transform: translateY(0); }
 .btn-neon:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .field {
   width: 100%;
-  background: rgba(8, 4, 18, 0.7);
-  border: 1px solid rgba(168, 85, 247, 0.25);
+  background: rgba(10, 5, 20, 0.75);
+  border: 1px solid rgba(255, 61, 129, 0.24);
   border-radius: 0.85rem;
   padding: 0.85rem 1rem;
   color: #f3eeff;
@@ -137,10 +158,10 @@ body {
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .field:focus {
-  border-color: rgba(34, 211, 238, 0.7);
-  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+  border-color: rgba(94, 234, 212, 0.7);
+  box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.15);
 }
-.field option { background: #0d0719; color: #f3eeff; }
+.field option { background: #100a1f; color: #f3eeff; }
 
 .petal {
   position: absolute;
@@ -148,7 +169,7 @@ body {
   width: 10px;
   height: 14px;
   border-radius: 80% 0 80% 0;
-  background: linear-gradient(135deg, rgba(244, 114, 182, 0.85), rgba(192, 132, 252, 0.55));
+  background: linear-gradient(135deg, rgba(255, 176, 32, 0.85), rgba(255, 61, 129, 0.55));
   animation: var(--animate-drift);
   opacity: 0;
 }

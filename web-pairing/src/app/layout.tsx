@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ANIME-MD — Web Pairing",
-  description: "ANIME-MD — Next Generation WhatsApp Automation. Pair your WhatsApp account from the browser with an official pairing code.",
+  title: "ANIME-MD — Only FiXa | Web Pairing",
+  description: "ANIME-MD by Only FiXa and Only GOATS. Pair your WhatsApp account from the browser with an official pairing code.",
   robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#06030d",
+  themeColor: "#070410",
   width: "device-width",
   initialScale: 1,
 };
