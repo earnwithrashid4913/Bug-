@@ -145,6 +145,11 @@ const withBrandFooter = (content) => {
   if (content.react || content.delete || content.poll || content.contacts) return content;
   // Interactive chrome already carrying the footer counts as the one footer.
   if (typeof content.footer === 'string' && hasBrandFooter(content.footer)) return content;
+  // Interactive footers must carry the same brand footer.
+  if (typeof content.footer === 'string' && content.footer.trim()) {
+    if (hasBrandFooter(content.footer)) return content;
+    return { ...content, footer: `${content.footer.replace(/\s+$/, '')}\n\n${FOOTER}` };
+  }
   let out = content;
   for (const key of ['text', 'caption']) {
     const value = out[key];

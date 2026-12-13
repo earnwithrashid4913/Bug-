@@ -1,6 +1,7 @@
 # ✦ 𝘼𝙉𝙄𝙈𝙀-𝙈𝘿 ✦
 
-**ANIME-MD** · Powerd by GoatsMods
+**ANIME-MD** · ★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★
+𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖
 
 Anime-themed WhatsApp multi-device bot (Baileys). Includes Telegram pairing, recursive plugins, downloads, AI, groups, and owner tools.
 
@@ -46,7 +47,7 @@ Pair via Telegram bot or set `OWNER_NUMBER` for pairing-code flow. Session files
 
 - Project: **✦ 𝘼𝙉𝙄𝙈𝙀-𝙈𝘿 ✦**
 - Brand: **Anime-MD**
-- Watermark: **Powerd by GoatsMods**
+- Footer: **★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★** / **𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖**
 - Central config: `lib/brand.js`
 
 ## Health

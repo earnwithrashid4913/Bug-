@@ -1,4 +1,4 @@
-import makeWASocket from '@whiskeysockets/baileys';
+import { FOOTER } from '../../lib/brand.js';
 
 export default {
   name: 'buttonz',
@@ -13,7 +13,7 @@ export default {
         text: `╭─❏ 「 Mᴇɴᴜ」
 │ Choose an option from the list:\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★
 𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`,
-        footer: 'Anime-MD Bot',
+        footer: FOOTER,
         sections: [
           {
             title: 'General Commands',
