@@ -39,3 +39,6 @@ Thumbs.db
 
 # Runtime data (created by the bot)
 data/
+
+# Release archives
+*.zip
