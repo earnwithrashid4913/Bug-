@@ -84,7 +84,7 @@ const EXTRA_ALIASES = {
   leavegc:    ['leave', 'leavegroup', 'left'],
   del:        ['delete', 'd'],
   screenshot: ['ss', 'ssweb'],
-  retrieve:   ['vv', 'xd', 'rvo'],
+  retrieve:   ['xd', 'rvo'],
   checkid:    ['id', 'cekid', 'idch'],
   fullpp:     ['pp', 'setpp', 'setprofile', 'fpp'],
   kill:       ['kickall'],

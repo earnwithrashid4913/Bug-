@@ -6,6 +6,7 @@
  */
 import yts from 'yt-search';
 import { sendInteractive } from '../../lib/sendInteractive.js';
+import { FOOTER } from '../../lib/brand.js';
 import { sendCarousel } from '../../utils/buttonHelper.js';
 import { ryuuYoutube, downloadBuffer } from '../../lib/ryuuYt.js';
 import { putMediaPick, getMediaPick } from '../../lib/mediaPickStore.js';
@@ -78,7 +79,7 @@ export async function downloadAndSendVideo(client, m, videoIdOrUrl) {
     video: buf,
     mimetype: 'video/mp4',
     fileName: `${title.slice(0, 40)}.mp4`,
-    caption: `🎬 ${title}`,
+    caption: `🎬 ${title}\n\n${FOOTER}`,
   };
   if (thumb) {
     try {
@@ -102,7 +103,7 @@ export default {
     const reactKey = m.reactKey || m.key;
     const pfx = prefix || '.';
     const query = (text || '').trim();
-    if (!query) return sendInteractive(client, m, `Usage: ${pfx}video <name>`);
+    if (!query) return sendInteractive(client, m, `Usage: ${pfx}video <name>\n\n${FOOTER}`);
 
     if (!global._animePlayLock) global._animePlayLock = new Map();
     const lockKey = `${m.chat}|video|${query.toLowerCase()}`;
@@ -150,7 +151,7 @@ export default {
     } catch (e) {
       console.error('[video]', e);
       await client.sendMessage(m.chat, { react: { text: '❌', key: reactKey } }).catch(() => {});
-      await sendInteractive(client, m, String(e?.message || e));
+      await sendInteractive(client, m, `${String(e?.message || e)}\n\n${FOOTER}`);
     }
   },
 };

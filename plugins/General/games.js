@@ -1,10 +1,12 @@
+import { FOOTER } from '../../lib/brand.js';
+
 export default {
   name: 'games',
   aliases: ['gameslist', 'arcade'],
   description: 'List available live mini-app games',
   run: async (context) => {
     const { client, m, prefix } = context;
-    const text = `╭─❏ 「 ARCADE 」\n│ ❌⭕ ${prefix}ttt — Tic Tac Toe vs an unbeatable bot\n│ 🏃 ${prefix}runner — Endless runner, tap to jump\n╰───────────────`;
+    const text = `╭─❏ 「 ARCADE 」\n│ ❌⭕ ${prefix}ttt — Tic Tac Toe vs an unbeatable bot\n│ 🏃 ${prefix}runner — Endless runner, tap to jump\n╰───────────────\n${FOOTER}`;
     await client.sendMessage(m.chat, { text });
   }
 };

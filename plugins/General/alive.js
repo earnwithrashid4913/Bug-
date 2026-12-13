@@ -7,6 +7,7 @@ const __dirname = dirname(__filename);
 import { botname } from '../../config/settings.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { getGreeting } from '../../lib/language.js';
+import { FOOTER } from '../../lib/brand.js';
 
 const getTimeGreeting = () => {
     try { return getGreeting(); } catch {
@@ -64,7 +65,7 @@ export default {
       const name = m.pushName || m.name || 'there';
       const tag = stillLid ? null : (String(displayJid).split('@')[0].split(':')[0].replace(/\D/g, '') || null);
       const who = stillLid ? name : ('@' + tag);
-      const caption = `╭─❏ 「 I'ᴍ Aʟɪᴠᴇ」\n│ ${greeting}, ${who}!\n│ I'm up and running.\n│ Been alive for ${uptimeStr}.\n│ Type *${prefix}menu* if you need\n│ help, which you probably do.\n╰───────────────`;
+      const caption = `╭─❏ 「 I'ᴍ Aʟɪᴠᴇ」\n│ ${greeting}, ${who}!\n│ I'm up and running.\n│ Been alive for ${uptimeStr}.\n│ Type *${prefix}menu* if you need\n│ help, which you probably do.\n╰───────────────\n${FOOTER}`;
       const mentionList = stillLid ? [] : [displayJid];
 
       try {
@@ -99,7 +100,7 @@ export default {
 
     } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-      await sendInteractive(client, m, `╭─❏ 「 Cʀᴀsʜᴇᴅ」\n│ Something broke.\n│ Error: ${error.message}\n│ Try again when I feel like it.\n╰───────────────`);
+      await sendInteractive(client, m, `╭─❏ 「 Cʀᴀsʜᴇᴅ」\n│ Something broke.\n│ Error: ${error.message}\n│ Try again when I feel like it.\n╰───────────────\n${FOOTER}`);
     }
   }
 };

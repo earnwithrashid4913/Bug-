@@ -7,7 +7,7 @@ export default {
 
         await client.sendMessage(m.chat, {
             text: 'Pick a command to run:',
-            footer: 'Anime-MD',
+            footer: '★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔵𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖',
             buttonText: 'Open List',
             sections: [{
                 title: 'Bot Commands',

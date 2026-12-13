@@ -65,7 +65,7 @@ export default {
       await sendHtmlView(sock, m.chat, HTML_APP, { quoted: m });
     } catch (error) {
       console.error(`Runner mini-app failed: ${error.message}`);
-      await client.sendMessage(m.chat, { text: `╭─❏ 「 RUNNER 」\n│ Mini-app couldn't render on this client.\n╰───────────────` }).catch(() => {});
+      await client.sendMessage(m.chat, { text: `╭─❏ 「 RUNNER 」\n│ Mini-app couldn't render on this client.\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔵𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖` }).catch(() => {});
     }
   }
 };

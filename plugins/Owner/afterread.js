@@ -1,5 +1,6 @@
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
+import { FOOTER } from '../../lib/brand.js';
 
 function parseDurationAndText(raw) {
   const s = String(raw || '').trim();
@@ -41,7 +42,7 @@ export default {
         return sendInteractive(
           client,
           m,
-          `╭─❏ 「 AFTERREAD」\n│ Provide text.\n│ Example: .afterread Hello\n│ Example: .afr 10 This vanishes after read\n│ Example: .afr 2m Read me then I go\n╰───────────────`
+          `╭─❏ 「 AFTERREAD」\n│ Provide text.\n│ Example: .afterread Hello\n│ Example: .afr 10 This vanishes after read\n│ Example: .afr 2m Read me then I go\n╰───────────────\n${FOOTER}`
         );
       }
 
@@ -72,7 +73,7 @@ export default {
         await sendInteractive(
           client,
           m,
-          `╭─❏ 「 AFTERREAD」\n│ Failed.\n│ ${String(e?.message || e).slice(0, 180)}\n╰───────────────`
+          `╭─❏ 「 AFTERREAD」\n│ Failed.\n│ ${String(e?.message || e).slice(0, 180)}\n╰───────────────\n${FOOTER}`
         );
       }
     });

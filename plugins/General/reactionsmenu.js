@@ -1,5 +1,6 @@
 import fs from 'fs';
 import { getSettings } from '../../database/config.js';
+import { FOOTER } from '../../lib/brand.js';
 
 export default {
   name: 'reactionsmenu',
@@ -30,7 +31,7 @@ export default {
       menuText += `│ *${toFancyFont(file.replace('.js', ''))}*\n`;
     }
 
-    menuText += `╰───────────────\n`;
+    menuText += `╰───────────────\n${FOOTER}`;
 
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
         await client.sendMessage(m.chat, { text: menuText });

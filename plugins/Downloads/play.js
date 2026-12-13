@@ -11,6 +11,7 @@ import { fileURLToPath } from 'url';
 import yts from 'yt-search';
 import ytdl from '@distube/ytdl-core';
 import { sendInteractive } from '../../lib/sendInteractive.js';
+import { FOOTER } from '../../lib/brand.js';
 import { sendCarousel, sendButtons } from '../../utils/buttonHelper.js';
 import { ryuuYoutube, downloadBuffer } from '../../lib/ryuuYt.js';
 import { sendAudioSafe } from '../../lib/sendAudioSafe.js';
@@ -211,7 +212,7 @@ export async function downloadAndSendAudio(client, m, videoIdOrUrl) {
   }
 
   const title = String(result.title || titleHint || 'Audio').slice(0, 80);
-  const caption = `🎵 ${title}`;
+  const caption = `🎵 ${title}\n\n${FOOTER}`;
   if (typeof sendAudioSafe === 'function') {
     await sendAudioSafe(client, m.chat, result.buffer, {
       quoted: m,
@@ -247,7 +248,7 @@ export default {
 
     // No query → help only (never carousel)
     if (!query) {
-      return sendInteractive(client, m, `Usage: ${pfx}play <song name>`);
+      return sendInteractive(client, m, `Usage: ${pfx}play <song name>\n\n${FOOTER}`);
     }
 
     if (!global._animePlayLock) global._animePlayLock = new Map();
@@ -299,7 +300,7 @@ export default {
     } catch (e) {
       console.error('[play]', e);
       await client.sendMessage(m.chat, { react: { text: '❌', key: reactKey } }).catch(() => {});
-      await sendInteractive(client, m, String(e?.message || e));
+      await sendInteractive(client, m, `${String(e?.message || e)}\n\n${FOOTER}`);
     }
   },
 };

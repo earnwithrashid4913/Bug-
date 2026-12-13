@@ -1,12 +1,29 @@
-import { downloadMediaMessage, normalizeMessageContent } from '@whiskeysockets/baileys';
 import { FOOTER } from '../../lib/brand.js';
-import { findMedia } from '../../lib/mediaFinder.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
-const box = (msg) => `╭─❏ 「 VIEW ONCE」
-│ ${msg}
-╰───────────────
-${FOOTER}`;
+const box = (title, body) => {
+    const lines = String(body).split('\n').map(l => l.startsWith('│') ? l : `│ ${l}`).join('\n');
+    return `╭─❏ 「 ${title} 」\n${lines}\n╰───────────────\n${FOOTER}`;
+};
+
+const unwrapVO = (msg) => {
+    if (!msg) return null;
+    const voKeys = ['viewOnceMessageV2Extension', 'viewOnceMessageV2', 'viewOnceMessage'];
+    for (const k of voKeys) {
+        if (msg[k]?.message) return msg[k].message;
+    }
+    return msg;
+};
+
+const mediaKind = (inner) => {
+    if (!inner) return null;
+    if (inner.imageMessage) return 'image';
+    if (inner.videoMessage) return 'video';
+    if (inner.audioMessage) return 'audio';
+    return null;
+};
+
+const hasKeys = (mm) => !!(mm && (mm.url || mm.directPath || mm.mediaKey));
 
 export default {
     name: 'vv',
@@ -14,96 +31,66 @@ export default {
     description: 'Save a view-once image, video or voice note',
     run: async (context) => {
         const { client, m } = context;
-        const react = (text) => client.sendMessage(m.chat, { react: { text, key: m.reactKey } }).catch(() => {});
+        await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
 
         if (!m.quoted) {
-            await react('❌');
-            return sendInteractive(client, m, box('Reply to a view-once message with .vv'));
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            return sendInteractive(client, m, box('Vɪᴇᴡ Oɴᴄᴇ', 'Reply to a view-once image, video or audio.\n│ I will download it with that message\u2019s own keys.'));
         }
 
-        await react('⏳');
+        const fail = async (text) => {
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            return sendInteractive(client, m, box('Vɪᴇᴡ Oɴᴄᴇ', text));
+        };
 
         try {
-            // Raw quoted message: fakeObj keeps every wrapper that m.quoted already stripped
-            const ctx = m.msg?.contextInfo || {};
-            const rawQuoted = m.quoted?.fakeObj?.message || ctx.quotedMessage || m.quoted;
-            let normalize = null;
-            try { normalize = typeof normalizeMessageContent === 'function' ? normalizeMessageContent : null; } catch {}
-            const found = normalize ? findMedia(rawQuoted, normalize) : findMedia(rawQuoted);
-
-            if (!found) {
-                await react('❌');
-                return sendInteractive(client, m, box('No image, video or audio inside this message.'));
-            }
-
-            const { mediaType, media, viewOnce } = found;
-
-            if (media.url === 'unavailable' && !media.directPath) {
-                await react('❌');
-                return sendInteractive(client, m, box('This media is expired or deleted (url unavailable).'));
-            }
-
-            const quotedId = ctx.stanzaId || m.quoted?.id;
-            const quotedSender = ctx.participant || m.quoted?.sender || m.chat;
-            const mediaKey = {
-                id: quotedId,
-                remoteJid: ctx.remoteJid || m.chat,
-                fromMe: false,
-                ...(quotedSender ? { participant: quotedSender } : {}),
-            };
+            const quoted = m.msg?.contextInfo?.quotedMessage || null;
+            const inner = unwrapVO(quoted);
+            const kind = mediaKind(inner);
+            const media = kind ? inner[kind + 'Message'] : null;
 
             let buffer = null;
-            try {
-                buffer = await downloadMediaMessage(
-                    { message: { [mediaType]: media }, key: mediaKey },
-                    'buffer',
-                    {},
-                    { logger: console, reuploadRequest: client.updateMediaMessage }
-                );
-            } catch (e) {
-                console.log('⚠️ [VV] baileys download failed:', e?.message || e);
-            }
-
-            // Second try: bot's own downloader (downloadContentFromMessage)
-            if (!buffer || !buffer.length) {
+            let usedKind = kind;
+            let usedMedia = media;
+            if (media && hasKeys(media)) {
                 try {
                     buffer = await client.downloadMediaMessage(media);
-                } catch (e) {
-                    console.log('⚠️ [VV] fallback download failed:', e?.message || e);
-                }
+                } catch (e) {}
             }
 
             if (!buffer || !buffer.length) {
-                await react('❌');
-                return sendInteractive(client, m, box('Download failed. WhatsApp link is dead or the media expired.'));
+                try {
+                    const full = await m.getQuotedObj?.();
+                    const fullInner = unwrapVO(full?.message || null);
+                    const fullKind = mediaKind(fullInner);
+                    const fullMedia = fullKind ? fullInner[fullKind + 'Message'] : null;
+                    if (fullMedia && hasKeys(fullMedia)) {
+                        buffer = await client.downloadMediaMessage(fullMedia);
+                        usedKind = fullKind;
+                        usedMedia = fullMedia;
+                    }
+                } catch (e) {}
             }
 
-            const label = viewOnce ? 'View Once' : 'Media';
-            const caption = media.caption || `✅ ${label} ${mediaType.replace('Message', '')}`;
-            const send = { caption };
+            if (!buffer || !buffer.length) {
+                return await fail('WhatsApp stripped the keys from this view-once, so there is nothing to download.\n│ Turn .antiviewonce on BEFORE someone sends one, then use .vv to get the saved copy.');
+            }
 
-            if (mediaType === 'imageMessage') {
-                await client.sendMessage(m.chat, { image: buffer, ...send });
-            } else if (mediaType === 'videoMessage') {
-                await client.sendMessage(m.chat, {
-                    video: buffer,
-                    mimetype: media.mimetype || 'video/mp4',
-                    ...(media.gifPlayback ? { gifPlayback: true } : {}),
-                    ...send,
-                });
+            const caption = box('Vɪᴇᴡ Oɴᴄᴇ', 'Here is your media.');
+            if (usedKind === 'image') {
+                await client.sendMessage(m.chat, { image: buffer, caption });
+            } else if (usedKind === 'video') {
+                await client.sendMessage(m.chat, { video: buffer, caption });
             } else {
-                await client.sendMessage(m.chat, {
-                    audio: buffer,
-                    mimetype: media.mimetype || 'audio/ogg; codecs=opus',
-                    ptt: media.ptt !== false,
-                });
+                const mime = usedMedia?.mimetype || 'audio/ogg; codecs=opus';
+                const isPtt = usedMedia?.ptt !== false;
+                await client.sendMessage(m.chat, { audio: buffer, ptt: isPtt, mimetype: mime });
             }
-
-            await react('✅');
+            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
         } catch (error) {
-            console.error('🚨 [VV Error]:', error);
-            await react('❌');
-            return sendInteractive(client, m, box('Failed. Could not read this WhatsApp message format.'));
+            console.error('[VV2]', error?.message || error);
+            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            return sendInteractive(client, m, box('Vɪᴇᴡ Oɴᴄᴇ', `Something broke. Please try again.\n│ ${String(error?.message || error).slice(0, 80)}`));
         }
-    },
+    }
 };

@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import fs from 'fs';
 import { getSettings } from '../../database/config.js';
+import { FOOTER } from '../../lib/brand.js';
 
 export default {
   name: 'aimenu',
@@ -37,7 +38,7 @@ export default {
       menuText += `│ *${fancyCommandName}*\n`;
     }
 
-    menuText += `╰───────────────\n`;
+    menuText += `╰───────────────\n${FOOTER}`;
 
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
         await client.sendMessage(m.chat, { text: menuText });

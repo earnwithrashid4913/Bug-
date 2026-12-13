@@ -25,7 +25,7 @@ export default async (client, m, isBotAdmin, itsMe, isAdmin, Owner, body) => {
 
         try {
             await client.sendMessage(m.chat, {
-                text: `@${username}, do not mass tag!`,
+                text: `@${username}, do not mass tag!\n\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔵𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`,
                 contextInfo: { mentionedJid: [sender] }
             }, { quoted: m });
             await client.sendMessage(m.chat, {
