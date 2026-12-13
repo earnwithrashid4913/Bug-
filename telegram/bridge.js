@@ -120,18 +120,46 @@ function resolvePairedAuthDir(session, ownerId) {
  * ./Session folder used by startToxic / useMultiFileAuthState, then trigger
  * a main-client reconnect so commands start working.
  */
+/**
+ * Force the live pairing socket to write its credentials to disk. The main bot
+ * can reset its Session folder while a pairing socket is open, so a socket may
+ * hold registered creds in memory that never reached creds.json.
+ */
+async function flushPairedCredentials(number) {
+  const digits = String(number || '').replace(/\D/g, '');
+  if (!digits || !telegramPairingManager) return false;
+  try {
+    const live = telegramPairingManager.activeSessionsForNumber?.(digits)
+      || telegramPairingManager.findSessionByNumber?.(digits)
+      || null;
+    const save = live?.authState?.saveCreds;
+    if (typeof save !== 'function') return false;
+    if (live.authDir) fs.mkdirSync(live.authDir, { recursive: true, mode: 0o700 });
+    await save();
+    log('promote: flushed live pairing credentials to disk');
+    return true;
+  } catch (e) {
+    warn('promote: credential flush failed:', e?.message || e);
+    return false;
+  }
+}
+
 async function promotePairedSessionToMain(session, ownerId) {
-  // After 515, saveCreds may still be flushing — retry a few times.
+  // After 515, saveCreds may still be flushing — retry a few times, and ask
+  // the live socket to flush so a slow disk never loses the linked device.
   let srcDir = null;
-  for (let attempt = 1; attempt <= 5; attempt++) {
+  for (let attempt = 1; attempt <= 10; attempt++) {
+    if (attempt === 1 || attempt === 4) {
+      await flushPairedCredentials(session?.number);
+    }
     srcDir = resolvePairedAuthDir(session, ownerId);
     if (srcDir && fs.existsSync(path.join(srcDir, 'creds.json'))) break;
-    warn(`promote: authDir not ready (attempt ${attempt}/5) — waiting 1s`);
-    await new Promise((r) => setTimeout(r, 1000));
+    warn(`promote: authDir not ready (attempt ${attempt}/10) — waiting 1.5s`);
+    await new Promise((r) => setTimeout(r, 1500));
   }
 
   if (!srcDir || !fs.existsSync(srcDir)) {
-    warn('promote: no authDir on session snapshot and could not locate telegram-pairings creds');
+    warn('promote: no authDir on session snapshot and could not locate telegram-pairings creds — the linked device stays on the pairing socket only');
     return;
   }
 

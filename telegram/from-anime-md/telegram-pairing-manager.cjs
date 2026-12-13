@@ -612,7 +612,7 @@ class TelegramPairingManager {
       // saveCreds() persists the in-memory `state.creds` object that this
       // socket was created with, so credentials can never be written into
       // another session's directory.
-      void saveCreds().catch(() => this.log.error?.(`[telegram-pairing] Could not save WhatsApp credentials for ${sessionLogLabel(session)}.`));
+      void this.persistCreds(session, saveCreds);
     });
     socket.ev.on('connection.update', (update) => {
       try {
@@ -623,6 +623,26 @@ class TelegramPairingManager {
     });
     await this.onSocket?.(socket, session.ownerId, this.sessionSnapshot(session));
     return socket;
+  }
+
+  // Writes the live credentials to disk. The pairing auth directory lives
+  // inside the main bot's Session folder, so a main-session reset can remove
+  // it while a socket is open. Recreate the folder and retry instead of
+  // losing the freshly linked device.
+  async persistCreds(session, saveCreds) {
+    try {
+      await saveCreds();
+      return true;
+    } catch (error) {
+      try {
+        await fs.mkdir(session.authDir, { recursive: true, mode: 0o700 });
+        await saveCreds();
+        return true;
+      } catch (retryError) {
+        this.log.error?.(`[telegram-pairing] Could not save WhatsApp credentials for ${sessionLogLabel(session)}: ${retryError?.message || retryError}`);
+        return false;
+      }
+    }
   }
 
   async connectRegistered(session) {
@@ -939,6 +959,7 @@ class TelegramPairingManager {
         // Traffic gate: bounded queue with backpressure.
         await this.acquirePairingSlot(session);
 
+        await fs.mkdir(authDir, { recursive: true, mode: 0o700 }).catch(() => {});
         const { state, saveCreds } = await this.baileys.useMultiFileAuthState(authDir);
 
         if (state.creds.registered) {

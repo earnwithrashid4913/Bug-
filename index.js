@@ -171,6 +171,21 @@ if (!fs.existsSync(sessionName)) {
   fs.mkdirSync(sessionName, { recursive: true });
 }
 
+// The Telegram pairing bridge keeps its credentials inside
+// Session/telegram-pairings/<telegramId>/<number>/. A main-session reset must
+// never delete that folder: a wholesale clear removed a freshly linked session
+// in the middle of a saveCreds() write, so the bot lost the device and stopped
+// answering commands.
+const TELEGRAM_PAIRINGS_DIRNAME = 'telegram-pairings';
+function clearMainSession() {
+  try {
+    for (const entry of fs.readdirSync(sessionName)) {
+      if (entry === TELEGRAM_PAIRINGS_DIRNAME) continue;
+      try { fs.rmSync(path.join(sessionName, entry), { recursive: true, force: true }); } catch {}
+    }
+  } catch {}
+}
+
 console.clear();
 
 const DEV_NUMBER = (process.env.OWNER_NUMBER || process.env.PAIRING_NUMBER || process.env.BOT_NUMBER || '').replace(/\D/g, '') || '';
@@ -755,21 +770,13 @@ async function startToxic() {
         const _c = JSON.parse(fs.readFileSync(_credsPath, 'utf8'));
         if (!_c || (!_c.registered && !_c.me)) {
           _needsPair = true;
-          console.log('⚠️ [SESSION] Unregistered/corrupt creds — clearing Session for clean pairing...');
-          try {
-            for (const f of fs.readdirSync(sessionName)) {
-              try { fs.rmSync(path.join(sessionName, f), { recursive: true, force: true }); } catch {}
-            }
-          } catch {}
+          console.log('⚠️ [SESSION] Unregistered/corrupt creds — clearing main session files (Telegram pairings kept)...');
+          clearMainSession();
         }
       } catch {
         _needsPair = true;
-        console.log('⚠️ [SESSION] Unreadable creds.json — clearing Session for clean pairing...');
-        try {
-          for (const f of fs.readdirSync(sessionName)) {
-            try { fs.rmSync(path.join(sessionName, f), { recursive: true, force: true }); } catch {}
-          }
-        } catch {}
+        console.log('⚠️ [SESSION] Unreadable creds.json — clearing main session files (Telegram pairings kept)...');
+        clearMainSession();
       }
     }
 
@@ -1487,7 +1494,7 @@ async function startToxic() {
         if (reason === DisconnectReason.loggedOut || reason === 401) {
           global._toxicShuttingDown = true;
           if (global._toxicReconnectTimer) { clearTimeout(global._toxicReconnectTimer); global._toxicReconnectTimer = null; }
-          try { fs.rmSync(sessionName, { recursive: true, force: true }); } catch (e) {}
+          clearMainSession();
           invalidateSettingsCache();
           console.log(chalk.red('\n╭─❏ 「 SESSION LOGGED OUT 」'));
           console.log(chalk.red('│ The WhatsApp session is no longer valid (401 / logged out).'));

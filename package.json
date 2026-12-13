@@ -24,6 +24,7 @@
     "awesome-phonenumber": "^6.2.0",
     "axios": "1.21.0",
     "chalk": "^4.1.2",
+    "cheerio": "^1.0.0",
     "compile-run": "2.3.4",
     "express": "^4.21.2",
     "file-type": "^16.5.4",

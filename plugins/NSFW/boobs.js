@@ -1,0 +1,36 @@
+import fetch from 'node-fetch';
+import { sendInteractive } from '../../lib/sendInteractive.js';
+
+export default {
+    name: 'boobs',
+    aliases: ['tits', 'boobies'],
+    description: 'Get some boobs (NSFW)',
+    run: async (context) => {
+        const { client, m } = context;
+        const reactKey = m.reactKey || m.key;
+
+        try {
+            await client.sendMessage(m.chat, { react: { text: '⌛', key: reactKey } }).catch(() => {});
+
+            const res = await fetch('https://nekobot.xyz/api/image?type=boobs');
+            if (!res.ok) throw new Error(`API returned ${res.status}`);
+            const data = await res.json();
+
+            if (!data.success || !data.message) throw new Error('No image URL returned');
+
+            await client.sendMessage(m.chat, { react: { text: '✅', key: reactKey } }).catch(() => {});
+
+            await client.sendMessage(m.chat, {
+                image: { url: data.message },
+                caption: `╭─❏ 「 NSFW」
+│ Here's your boobs, you horny bastard.\n╰───────────────\n> ★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`
+            });
+
+        } catch (error) {
+            console.error('Boobs error:', error);
+            await client.sendMessage(m.chat, { react: { text: '❌', key: reactKey } }).catch(() => {});
+            await sendInteractive(client, m, `╭─❏ 「 ERROR」
+│ Failed to get boobs. You're so\n│ unlucky even porn hates you.\n╰───────────────\n> ★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`);
+        }
+    }
+};

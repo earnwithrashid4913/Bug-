@@ -1,5 +1,5 @@
 /**
- * ✦ 𝘼𝙉𝙄𝙈𝙀-𝙈𝘿 ✦ — Group Admin Commands (Toxic-MD migration, consolidated)
+ * ✦ 𝘼𝙉𝙄𝙈𝙀-𝙈𝘿 ✦ — Group Admin Commands (unified)
  * Strict: user must be admin + bot must be admin
  * UI uses branded image
  */
