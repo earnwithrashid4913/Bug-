@@ -1,7 +1,7 @@
 {
-  "name": "anime-md-ultimate",
-  "version": "2.0.0-ultimate",
-  "description": "ANIME-MD ULTIMATE",
+  "name": "anime-md",
+  "version": "2.0.1",
+  "description": "Anime-MD — anime-themed WhatsApp bot",
   "main": "index.js",
   "type": "module",
   "scripts": {

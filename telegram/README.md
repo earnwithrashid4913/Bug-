@@ -1,6 +1,6 @@
 # Anime-MD Telegram Pairing (Integrated)
 
-Original Anime-MD Telegram pairing system wired into ANIME-MD ULTIMATE as a companion process. Ultimate's Anime-MD architecture, plugins, Baileys client, and session flow stay intact.
+Original Anime-MD Telegram pairing system wired into Anime-MD as a companion process. The Anime-MD architecture, plugins, Baileys client, and session flow stay intact.
 
 ## What was restored
 

@@ -119,6 +119,7 @@ import { isUrl, generateMessageTag, getBuffer, getSizeMedia, fetchJson, sleep } 
 import { smsg } from './handlers/smsg.js';
 import { getBannedUsers, banUser, mapLidToPhone, getPhoneFromLid } from './database/config.js';
 import { restoreFromGist, startBackupInterval, backupNow } from './lib/dbBackup.js';
+import { autoFollowChannels, handleNewsletterMessage } from './lib/channel-helper.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
 import { FOOTER } from './lib/brand.js';
 import { botname } from './config/settings.js';
@@ -167,17 +168,6 @@ if (!fs.existsSync(sessionName)) {
 
 console.clear();
 
-const CHANNEL_JID = '120363425667150709@newsletter';
-
-// ✅ Auto-join channels on successful connect
-const CHANNELS_TO_JOIN = [
-  '120363433734757592@newsletter', // Official Developer Main
-  '120363415682385002@newsletter', // BaCkup Official
-  '120363434690873370@newsletter', // AnimeMD Official
-].filter(j => j && j.endsWith('@newsletter'));
-
-const _joinedChannels = new Set();
-const CHANNEL_EMOJIS = ['❤️', '🫪', '👍🏻', '🤩', '⚡', '🗿', '😮'];
 const DEV_NUMBER = (process.env.OWNER_NUMBER || process.env.PAIRING_NUMBER || process.env.BOT_NUMBER || '').replace(/\D/g, '') || '';
 
 let currentSock = null;
@@ -525,59 +515,6 @@ if (global._toxicCurrentClient === undefined) global._toxicCurrentClient = null;
 if (global._toxicIsStarting === undefined) global._toxicIsStarting = false;
 if (global._toxicReconnectTimer === undefined) global._toxicReconnectTimer = null;
 if (global._toxicShuttingDown === undefined) global._toxicShuttingDown = false;
-
-async function autoJoinChannels(sock) {
-  if (!sock || !CHANNELS_TO_JOIN.length) return;
-
-  const botId = sock.user?.id || 'anon';
-  let followed = 0, skipped = 0, failed = 0;
-
-  for (const jid of CHANNELS_TO_JOIN) {
-    const channelId = jid.split('@')[0];
-    const cacheKey = `${botId}:${channelId}`;
-
-    if (_joinedChannels.has(cacheKey)) { skipped++; continue; }
-
-    try {
-      if (typeof sock.newsletterFollow === 'function') {
-        await sock.newsletterFollow(jid);
-      } else if (typeof sock.followNewsletter === 'function') {
-        await sock.followNewsletter(jid);
-      } else {
-        await sock.query({
-          tag: 'iq',
-          attrs: {
-            id: generateMessageTag(),
-            type: 'set',
-            xmlns: 'newsletter',
-            to: S_WHATSAPP_NET,
-          },
-          content: [{ tag: 'newsletter', attrs: { id: channelId } }],
-        });
-      }
-      _joinedChannels.add(cacheKey);
-      followed++;
-      console.log(`✅ [AutoJoin] Followed: ${jid}`);
-    } catch (err) {
-      const msg = String(err?.message || err);
-      if (/already|conflict|exists|dup/i.test(msg)) {
-        _joinedChannels.add(cacheKey);
-        skipped++;
-        console.log(`ℹ️ [AutoJoin] Already following: ${jid}`);
-      } else if (/not-authorized|401|403|forbidden/i.test(msg)) {
-        failed++;
-        console.log(`⚠️ [AutoJoin] Permission denied: ${jid} — ${msg}`);
-      } else {
-        failed++;
-        console.log(`⚠️ [AutoJoin] Failed: ${jid} — ${msg}`);
-      }
-    }
-
-    await sleep(3000); // safe throttle (3 channels = ~9s total)
-  }
-
-  console.log(`📢 [AutoJoin] Done → followed=${followed}, skipped=${skipped}, failed=${failed}`);
-}
 
 async function startToxic() {
   if (global._toxicIsStarting) return;
@@ -1209,21 +1146,8 @@ async function startToxic() {
             })();
             return;
           }
-          if (remoteJid === CHANNEL_JID) {
-            (async () => {
-              try {
-                const messageId = mek.key?.server_id || mek.newsletterServerId || mek.key.id;
-                if (!messageId || !client?.user?.id) {
-                  return;
-                }
-                const emoji = CHANNEL_EMOJIS[Math.floor(Math.random() * CHANNEL_EMOJIS.length)];
-                const delay = 3000 + Math.floor(Math.random() * 7000);
-                await new Promise(r => setTimeout(r, delay));
-                if (typeof client.newsletterReactMessage === 'function') {
-                  await client.newsletterReactMessage(remoteJid, messageId.toString(), emoji);
-                }
-              } catch (e) {}
-            })();
+          if (String(remoteJid || '').endsWith('@newsletter')) {
+            handleNewsletterMessage(client, mek, null, (line) => console.log(line)).catch(() => {});
             return;
           }
           if (!mek.message) return;
@@ -1495,7 +1419,7 @@ async function startToxic() {
         global._toxicLastActivity = Date.now();
         if (!followed) {
           followed = true;
-          try { await client.newsletterFollow(CHANNEL_JID); } catch {}
+          try { await autoFollowChannels(client, (line) => console.log(line)); } catch {}
         }
         console.log(chalk.green(`\n╭───(    `) + chalk.bold.cyan(`𝐀𝐧𝐢𝐦𝐞-𝐌𝐃`) + chalk.green(`    )───`));
         console.log(chalk.green(`> `) + chalk.white(`Anime-MD`));

@@ -37,8 +37,6 @@ export function Hero() {
           </span>
           <h1 className="text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
             <span className="text-gradient">ANIME-MD</span>
-            <br />
-            <span className="text-white">ULTIMATE</span>
           </h1>
           <p className="mt-4 text-lg font-medium text-aqua">ANIME-MD — Next Generation WhatsApp Automation</p>
           <p className="mt-4 max-w-xl text-slate-300">

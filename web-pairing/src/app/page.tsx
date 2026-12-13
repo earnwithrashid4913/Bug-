@@ -66,7 +66,7 @@ export default function HomePage() {
 
         <footer className="border-t border-white/5 px-4 py-10 text-center text-sm text-slate-500">
           <p className="font-semibold text-slate-300">
-            ANIME<span className="text-neon-soft">-MD</span> ULTIMATE
+            ANIME<span className="text-neon-soft">-MD</span>
           </p>
           <p className="mt-1">ANIME-MD — Next Generation WhatsApp Automation</p>
           <p className="mt-3 text-xs">Not affiliated with or endorsed by WhatsApp or Meta.</p>
