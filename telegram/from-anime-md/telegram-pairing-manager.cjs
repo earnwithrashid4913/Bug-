@@ -36,6 +36,7 @@ const { Boom } = require('@hapi/boom');
 const {
   default: makeWASocket,
   Browsers,
+  BufferJSON,
   DisconnectReason,
   fetchLatestBaileysVersion,
   makeCacheableSignalKeyStore,
@@ -629,18 +630,48 @@ class TelegramPairingManager {
   // inside the main bot's Session folder, so a main-session reset can remove
   // it while a socket is open. Recreate the folder and retry instead of
   // losing the freshly linked device.
+  /**
+   * Last-resort credential write. Baileys' saveCreds() can fail for reasons
+   * outside this code (missing folder, a half-written temp file, a slow disk).
+   * The live signed-in credentials then exist only in memory, so the promotion
+   * step finds no creds.json and the linked device is lost. This writes
+   * creds.json from the in-memory state with the exact Baileys JSON format.
+   */
+  async writeCredsFileDirect(session) {
+    const creds = session?.authState?.state?.creds;
+    if (!creds) throw new Error('no in-memory credentials to write');
+    if (!session.authDir) throw new Error('session has no authDir');
+    await fs.mkdir(session.authDir, { recursive: true, mode: 0o700 });
+    const payload = JSON.stringify(creds, BufferJSON.replacer, 2);
+    const target = path.join(session.authDir, 'creds.json');
+    const tmp = path.join(session.authDir, `.creds.${process.pid}.${Date.now()}.tmp`);
+    await fs.writeFile(tmp, payload, 'utf8');
+    await fs.rename(tmp, target);
+    return target;
+  }
+
   async persistCreds(session, saveCreds) {
     try {
       await saveCreds();
       return true;
     } catch (error) {
+      // Log the real reason first, then retry after recreating the folder.
+      this.log.error?.(`[telegram-pairing] First save attempt failed for ${sessionLogLabel(session)}: ${error?.message || error}\n${error?.stack || ''}`);
       try {
         await fs.mkdir(session.authDir, { recursive: true, mode: 0o700 });
         await saveCreds();
+        this.log.info?.(`[telegram-pairing] Credentials saved on retry for ${sessionLogLabel(session)}.`);
         return true;
       } catch (retryError) {
-        this.log.error?.(`[telegram-pairing] Could not save WhatsApp credentials for ${sessionLogLabel(session)}: ${retryError?.message || retryError}`);
-        return false;
+        this.log.error?.(`[telegram-pairing] Retry save failed for ${sessionLogLabel(session)}: ${retryError?.message || retryError}\n${retryError?.stack || ''}`);
+        try {
+          const file = await this.writeCredsFileDirect(session);
+          this.log.info?.(`[telegram-pairing] Credentials written directly to ${file} for ${sessionLogLabel(session)}.`);
+          return true;
+        } catch (directError) {
+          this.log.error?.(`[telegram-pairing] Could not save WhatsApp credentials for ${sessionLogLabel(session)}: ${directError?.message || directError}\n${directError?.stack || ''}`);
+          return false;
+        }
       }
     }
   }

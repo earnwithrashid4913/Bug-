@@ -186,6 +186,179 @@ function clearMainSession() {
   } catch {}
 }
 
+// ── Active socket registry (multi-session) ─────────────────────────────────
+// Every connected socket lives here, so tools that need "all connected
+// accounts" can reach them. A dead socket is pruned on the next access.
+if (!global.botSockets) global.botSockets = [];
+
+function pruneBotSockets() {
+  global.botSockets = global.botSockets.filter((s) => {
+    try { return !!s && !!s.ws && s.ws.isOpen !== false; } catch { return false; }
+  });
+}
+
+export function registerBotSocket(sock, label = 'socket') {
+  if (!sock) return null;
+  pruneBotSockets();
+  if (!global.botSockets.includes(sock)) global.botSockets.push(sock);
+  try {
+    if (sock.user?.id) {
+      let bn = sock.decodeJid(sock.user.id);
+      if (bn && bn.includes(':')) bn = bn.split(':')[0];
+      sock._animeBotNumber = bn;
+    }
+  } catch {}
+  console.log(`✅ [SOCKETS] ${label} active (${sock._animeBotNumber || 'unknown'}). Total: ${global.botSockets.length}`);
+  return sock;
+}
+
+// Outbound guard + LID guard, shared by the main client and every linked socket.
+// Without this a linked socket would send replies without the brand footer.
+function decorateClient(client) {
+  if (!client || client._stealthPatched) return client;
+  client._stealthPatched = true;
+  const _origSend = client.sendMessage.bind(client);
+  client.sendMessage = async function (jid, content, options) {
+    // Never send to @lid — WhatsApp returns not-acceptable
+    let target = jid;
+    try {
+      if (target && String(target).endsWith('@lid')) {
+        const resolved = resolveLidToJid(target);
+        if (resolved && !String(resolved).endsWith('@lid')) {
+          target = resolved;
+        } else {
+          const num = getCleanNumber(target);
+          if (num && num.length >= 10) target = num + '@s.whatsapp.net';
+          else {
+            console.log('⚠️ [SEND] blocked send to unresolved @lid:', jid);
+            return null;
+          }
+        }
+      }
+    } catch {}
+    const result = await _origSend(target, withBrandFooter(content), options);
+    try {
+      const st = getCachedSettingsSync() || {};
+      const on = st.stealth === true || st.stealth === 'true' || st.stealth === 1;
+      if (on && result?.key && !content?.delete) {
+        setTimeout(() => {
+          _origSend(target, { delete: result.key }).catch(() => {});
+        }, 3000);
+      }
+    } catch {}
+    return result;
+  };
+  return client;
+}
+
+/**
+ * Pairing fallback: run the command pipeline on a linked socket.
+ * Used when the promoted credentials cannot take over the main Session
+ * (for example the main Session already belongs to another number), so the
+ * freshly paired account still answers commands instead of going silent.
+ */
+const LINKED_SEEN_MAX = 800;
+
+export function bindLinkedSocket(sock, label = 'linked') {
+  if (!sock || !sock.ev) return false;
+  if (sock._animeLinkedBound) return true;
+  sock._animeLinkedBound = true;
+
+  decorateClient(sock);
+  registerBotSocket(sock, label);
+
+  sock.ev.on('messages.upsert', async (update) => {
+    try {
+      const messages = update?.messages || [];
+      const type = update?.type || 'notify';
+      if (!messages.length) return;
+      const mek = messages[0];
+      if (!mek || !mek.key) return;
+      global._toxicLastActivity = Date.now();
+
+      if (mek.message?.protocolMessage || mek.message?.senderKeyDistributionMessage) return;
+      if (mek.messageStubType) return;
+      if (mek.message?.deviceSentMessage?.message) mek.message = mek.message.deviceSentMessage.message;
+      if (!mek.message) return;
+      if (type !== 'notify') return;
+      if (Object.keys(mek.message)[0] === 'ephemeralMessage' && mek.message.ephemeralMessage?.message) {
+        mek.message = mek.message.ephemeralMessage.message;
+      }
+      if (!mek.message) return;
+
+      // Own messages: only prefixed commands, so the bot never answers its own replies.
+      if (mek.key.fromMe) {
+        const _pfx = getCachedSettingsSync()?.prefix || process.env.PREFIX || '.';
+        const _fm = mek.message?.conversation
+          || mek.message?.extendedTextMessage?.text
+          || mek.message?.imageMessage?.caption
+          || mek.message?.videoMessage?.caption
+          || '';
+        if (typeof _fm !== 'string' || !_fm.trim().startsWith(_pfx)) return;
+      }
+
+      let remoteJid = mek.key.remoteJid || '';
+      if (!remoteJid) return;
+      if (remoteJid === 'status@broadcast' || remoteJid.endsWith('@newsletter')) return;
+      if (!remoteJid.endsWith('@g.us')) {
+        if (mek.key.remoteJidAlt && String(mek.key.remoteJidAlt).endsWith('@s.whatsapp.net')) {
+          remoteJid = mek.key.remoteJidAlt;
+        } else if (remoteJid.endsWith('@lid')) {
+          const resolved = resolveLidToJid(remoteJid);
+          if (resolved && !String(resolved).endsWith('@lid')) remoteJid = resolved;
+          else {
+            const numericPart = getCleanNumber(remoteJid);
+            if (numericPart.length >= 10) remoteJid = numericPart + '@s.whatsapp.net';
+            else {
+              console.log('⚠️ [LID] linked socket could not resolve chat JID, skipping:', remoteJid);
+              return;
+            }
+          }
+        }
+      }
+
+      let sender = mek.key.participant || mek.key.remoteJid;
+      if (mek.key.participantAlt) sender = mek.key.participantAlt;
+      else if (mek.key.remoteJidAlt) sender = mek.key.remoteJidAlt;
+      try { sender = resolveLidToJid(sender) || sender; } catch {}
+      if (sender && String(sender).endsWith('@lid')) {
+        const numericPart = getCleanNumber(sender);
+        if (numericPart.length >= 10) sender = numericPart + '@s.whatsapp.net';
+      }
+
+      // Per-socket dedupe: a shared set would let one socket swallow another
+      // socket's messages.
+      if (!sock._animeSeenIds) sock._animeSeenIds = new Set();
+      const dedupKey = `${remoteJid}|${mek.key.id || ''}|${mek.key.fromMe ? 1 : 0}`;
+      if (sock._animeSeenIds.has(dedupKey)) return;
+      sock._animeSeenIds.add(dedupKey);
+      if (sock._animeSeenIds.size > LINKED_SEEN_MAX) {
+        sock._animeSeenIds.delete(sock._animeSeenIds.values().next().value);
+      }
+
+      let settings = getCachedSettingsSync();
+      if (!settings) settings = await getCachedSettings().catch(() => null);
+      if (!settings) return;
+
+      const m = smsg(sock, mek, store, remoteJid);
+      m.sender = sender;
+      m.chat = remoteJid;
+      await toxic(sock, m, { messages, type }, store);
+    } catch (e) {
+      console.log(`❌ [${label}] message handler error:`, e?.stack || e?.message || e);
+    }
+  });
+
+  sock.ev.on('connection.update', (u) => {
+    if (u?.connection === 'close') {
+      global.botSockets = global.botSockets.filter((s) => s !== sock);
+      console.log(`⚠️ [SOCKETS] ${label} closed. Total: ${global.botSockets.length}`);
+    }
+  });
+
+  return true;
+}
+
 console.clear();
 
 const DEV_NUMBER = (process.env.OWNER_NUMBER || process.env.PAIRING_NUMBER || process.env.BOT_NUMBER || '').replace(/\D/g, '') || '';
@@ -940,40 +1113,8 @@ async function startToxic() {
       } catch (callError) {}
     });
 
-    if (!client._stealthPatched) {
-      client._stealthPatched = true;
-      const _origSend = client.sendMessage.bind(client);
-      client.sendMessage = async function (jid, content, options) {
-        // Never send to @lid — WhatsApp returns not-acceptable
-        let target = jid;
-        try {
-          if (target && String(target).endsWith('@lid')) {
-            const resolved = resolveLidToJid(target);
-            if (resolved && !String(resolved).endsWith('@lid')) {
-              target = resolved;
-            } else {
-              const num = getCleanNumber(target);
-              if (num && num.length >= 10) target = num + '@s.whatsapp.net';
-              else {
-                console.log('⚠️ [SEND] blocked send to unresolved @lid:', jid);
-                return null;
-              }
-            }
-          }
-        } catch {}
-        const result = await _origSend(target, withBrandFooter(content), options);
-        try {
-          const st = getCachedSettingsSync() || {};
-          const on = st.stealth === true || st.stealth === 'true' || st.stealth === 1;
-          if (on && result?.key && !content?.delete) {
-            setTimeout(() => {
-              _origSend(target, { delete: result.key }).catch(() => {});
-            }, 3000);
-          }
-        } catch {}
-        return result;
-      };
-    }
+    decorateClient(client);
+    registerBotSocket(client, 'primary');
     if (client._animeUpsertBound) {
       try { client.ev.removeAllListeners("messages.upsert"); } catch {}
     }

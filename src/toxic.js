@@ -497,17 +497,27 @@ export default async (client, m, chatUpdate, store) => {
             }
         }
 
-        let resolvedCommandName = aliases[commandName] || commandName;
+        // A real command name always wins over an alias. Before this, an
+        // alias registered by another plugin could shadow a real command
+        // (e.g. `pp` was stolen by `fullpp`), so the command looked broken.
+        let resolvedCommandName = commandName;
+        if (!commands[commandName] && aliases[commandName] && commands[aliases[commandName]]) {
+            resolvedCommandName = aliases[commandName];
+        }
         let cmd = commands[resolvedCommandName];
         const args = body.slice(usedPrefix.length).trim().split(/ +/).slice(1);
         const pushname = m.pushName || "No Name";
-        if (!_cachedBotNumber && client?.user?.id) {
-            _cachedBotNumber = client.decodeJid(client.user.id);
-            if (_cachedBotNumber && _cachedBotNumber.includes(':')) {
-                _cachedBotNumber = _cachedBotNumber.split(':')[0];
-            }
+        // Per-socket bot id. A module-wide cache made a second connected
+        // number report the first number's id (wrong itsMe / owner / admin
+        // checks), so the id is cached on the socket itself.
+        if (client?.user?.id) {
+            let _bn = client.decodeJid(client.user.id);
+            if (_bn && _bn.includes(':')) _bn = _bn.split(':')[0];
+            if (_bn) { client._animeBotNumber = _bn; _cachedBotNumber = _bn; }
+        } else if (typeof client?._animeBotNumber === 'string' && client._animeBotNumber) {
+            _cachedBotNumber = client._animeBotNumber;
         }
-        let botNumber = _cachedBotNumber || client.decodeJid(client.user.id);
+        let botNumber = client?._animeBotNumber || _cachedBotNumber || client.decodeJid(client.user.id);
         if (botNumber && botNumber.includes(':')) {
             botNumber = botNumber.split(':')[0];
         }

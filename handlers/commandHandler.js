@@ -197,6 +197,9 @@ export const commandsReady = (async () => {
     totalCommands++;
     const allAliases = [...(singleCmd.aliases || []), ...(singleCmd.alias || []), ...(EXTRA_ALIASES[singleCmd.name] || [])];
     for (const alias of allAliases) {
+      // Never let an alias shadow a real command name, and never overwrite
+      // an alias that is already taken by another plugin.
+      if (commands[alias]) continue;
       if (!aliases[alias]) aliases[alias] = singleCmd.name;
     }
   }
@@ -236,6 +239,7 @@ export const commandsReady = (async () => {
             totalCommands++;
             const allAliases = [...(EXTRA_ALIASES[commandName] || [])];
             for (const alias of allAliases) {
+              if (commands[alias]) continue;
               if (!aliases[alias]) aliases[alias] = commandName;
             }
           } else if (cmd && cmd.name && typeof cmd.run === 'function') {

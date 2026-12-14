@@ -144,6 +144,47 @@ async function flushPairedCredentials(number) {
   }
 }
 
+/**
+ * Pairing fallback: when the promoted credentials cannot take over the main
+ * Session, run the command pipeline on the just-linked socket instead. The
+ * account then still answers commands (the exact bug where a second paired
+ * number stayed silent).
+ */
+async function bindLinkedSocketFallback(session, ownerId, reason) {
+  const digits = String(session?.number || '').replace(/\D/g, '');
+  if (!digits) {
+    warn('linked fallback: no number on the session snapshot — cannot bind');
+    return false;
+  }
+
+  const live = telegramPairingManager?.activeSessionsForNumber?.(digits)
+    || telegramPairingManager?.findSessionByNumber?.(digits)
+    || null;
+  const socket = live?.socket || session?.socket || null;
+  if (!socket) {
+    warn(`linked fallback: no live socket found for ${digits} (reason: ${reason}) — restart the bot to restore this session`);
+    return false;
+  }
+
+  try {
+    const mod = await import('../index.js');
+    if (typeof mod.bindLinkedSocket !== 'function') {
+      warn('linked fallback: index.js does not export bindLinkedSocket — commands stay off for', digits);
+      return false;
+    }
+    const bound = mod.bindLinkedSocket(socket, `linked:${digits}`);
+    if (bound) {
+      log(`linked fallback: commands now run on the linked socket for ${digits} (promote result: ${reason})`);
+    } else {
+      warn('linked fallback: bindLinkedSocket returned false for', digits);
+    }
+    return bound;
+  } catch (error) {
+    warn('linked fallback failed (exact error):', error?.stack || error?.message || error);
+    return false;
+  }
+}
+
 async function promotePairedSessionToMain(session, ownerId) {
   // After 515, saveCreds may still be flushing — retry a few times, and ask
   // the live socket to flush so a slow disk never loses the linked device.
@@ -160,25 +201,25 @@ async function promotePairedSessionToMain(session, ownerId) {
 
   if (!srcDir || !fs.existsSync(srcDir)) {
     warn('promote: no authDir on session snapshot and could not locate telegram-pairings creds — the linked device stays on the pairing socket only');
-    return;
+    return 'no-creds-dir';
   }
 
   const credsPath = path.join(srcDir, 'creds.json');
   if (!fs.existsSync(credsPath)) {
     warn('promote: creds.json missing in', srcDir);
-    return;
+    return 'no-creds-dir';
   }
 
   let creds;
   try {
     creds = JSON.parse(fs.readFileSync(credsPath, 'utf8'));
   } catch (e) {
-    warn('promote: could not parse creds.json', e.message);
-    return;
+    warn('promote: could not parse creds.json (exact error):', e?.message || e);
+    return 'bad-creds';
   }
   if (!creds || (!creds.me && !creds.registered && !creds.noiseKey)) {
     warn('promote: creds do not look registered yet, skipping');
-    return;
+    return 'not-registered';
   }
 
   const mainSessionDir = path.resolve(process.cwd(), 'Session');
@@ -199,7 +240,7 @@ async function promotePairedSessionToMain(session, ownerId) {
           log('promote: main Session already has this number — refreshing files only');
         } else if (mainNum && newNum && mainNum !== newNum) {
           log('promote: main Session is for a different number; leaving telegram-pairings copy as secondary (not overwriting main)');
-          return;
+          return 'different-number';
         }
       }
     } catch {}
@@ -227,9 +268,15 @@ async function promotePairedSessionToMain(session, ownerId) {
   try {
     if (telegramPairingManager && typeof telegramPairingManager.findSessionByNumber === 'function') {
       const num = String(session?.number || '').replace(/\D/g, '');
-      const sessions = num
-        ? (telegramPairingManager.activeSessionsForNumber?.(num) || [telegramPairingManager.findSessionByNumber?.(num)].filter(Boolean))
-        : [];
+      // activeSessionsForNumber() returns ONE session (not a list). Wrapping it
+      // in an array keeps the loop iterable; before this fix the loop threw
+      // "sessions is not iterable", the pairing socket was never suspended,
+      // and the main client then connected with the same credentials — WhatsApp
+      // answered 440 REPLACED / 401 and the freshly linked device was lost.
+      const candidate = num
+        ? (telegramPairingManager.activeSessionsForNumber?.(num) || telegramPairingManager.findSessionByNumber?.(num) || null)
+        : null;
+      const sessions = Array.isArray(candidate) ? candidate.filter(Boolean) : [candidate].filter(Boolean);
       for (const s of sessions) {
         try {
           if (s && typeof telegramPairingManager.suspendSocket === 'function') {
@@ -267,6 +314,8 @@ async function promotePairedSessionToMain(session, ownerId) {
       warn('promote restart error:', e?.message || e);
     }
   }, 2500);
+
+  return 'promoted';
 }
 
 function telegramStartRetryDelay(attempt) {
@@ -382,10 +431,20 @@ export async function startTelegramPairing(options = {}) {
       // Promote Telegram-paired credentials into the main Session/ folder so
       // Ultimate's primary Baileys client (startToxic) can use them.
       // Wait briefly so post-link 515 saveCreds can finish writing to disk.
-      setTimeout(() => {
-        promotePairedSessionToMain(session, ownerId).catch((e) => {
-          warn('promote to main Session failed:', e?.message || e);
-        });
+      // When the promotion cannot happen (main Session already owns another
+      // number, creds missing, any error) fall back to running commands on the
+      // linked socket, so the paired account is never silent.
+      setTimeout(async () => {
+        let result = 'error';
+        try {
+          result = await promotePairedSessionToMain(session, ownerId);
+        } catch (e) {
+          warn('promote to main Session failed (exact error):', e?.stack || e?.message || e);
+          result = 'error';
+        }
+        if (result !== 'promoted') {
+          await bindLinkedSocketFallback(session, ownerId, result || 'unknown');
+        }
       }, 2000);
     };
     telegramPairingManager.onDisconnected = async (ownerId, session, classification) => {
