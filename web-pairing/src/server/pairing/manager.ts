@@ -266,21 +266,13 @@ function handleConnectFailure(s: Session): void {
 
 function retryOrGiveUp(s: Session): void {
   if (s.status === "failed" || s.status === "cancelled" || s.status === "expired") return;
-  s.retries += 1;
-  if (s.retries > MAX_RETRIES) {
-    if (s.status === "linking") {
-      finish(s, "failed", { code: "LINK_FAILED", message: "Connection dropped while linking. Please try again." });
-    } else {
-      clearTimers(s);
-      detachSocket(s);
-      s.endedAt = Date.now();
-      setStatus(s, "disconnected");
-      log(`session ${s.id.slice(0, 6)} gave up reconnecting`);
-    }
+  if (s.status === "linking" && ++s.retries > MAX_RETRIES) {
+    finish(s, "failed", { code: "LINK_FAILED", message: "Connection dropped while linking. Please try again." });
     return;
   }
+  if (s.status !== "linking") s.retries = Math.min(s.retries + 1, 6);
   if (s.status !== "linking") setStatus(s, "reconnecting");
-  scheduleReconnect(s, Math.min(30_000, 1_500 * 2 ** s.retries));
+  scheduleReconnect(s, Math.min(30_000, 1_500 * 2 ** Math.min(s.retries, 5)));
 }
 
 function onClose(s: Session, sock: WASocket, error: unknown): void {
