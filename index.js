@@ -197,6 +197,19 @@ function pruneBotSockets() {
   });
 }
 
+// Number of registered sockets whose connection is still open.
+function countLiveSockets() {
+  pruneBotSockets();
+  let count = 0;
+  for (const sock of global.botSockets) {
+    try {
+      if (sock?.ws && sock.ws.isOpen !== false
+        && (sock.ws.readyState === undefined || sock.ws.readyState === 1)) count++;
+    } catch {}
+  }
+  return count;
+}
+
 export function registerBotSocket(sock, label = 'socket') {
   if (!sock) return null;
   pruneBotSockets();
@@ -1751,7 +1764,7 @@ function cleanupSessionFiles() {
 
 app.use(express.static('public'));
 app.get("/", (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
-app.get("/health", (req, res) => res.json({ status: "ok", uptime: process.uptime() }));
+app.get("/health", (req, res) => res.json({ status: "ok", uptime: process.uptime(), sockets: countLiveSockets() }));
 const server = app.listen(port, () => console.log(`Server running on port ${port}`));
 server.on('error', (err) => {
   if (err && err.code === 'EADDRINUSE') {

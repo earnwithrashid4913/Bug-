@@ -5,6 +5,7 @@ const statStatus = document.getElementById('statStatus');
 const statUptime = document.getElementById('statUptime');
 const statBot = document.getElementById('statBot');
 const statPrefix = document.getElementById('statPrefix');
+const statSockets = document.getElementById('statSockets');
 
 document.getElementById('year').textContent = String(new Date().getFullYear());
 
@@ -30,11 +31,14 @@ async function refreshStatus() {
     const res = await fetch('/health', { cache: 'no-store' });
     if (!res.ok) throw new Error('bad status ' + res.status);
     const data = await res.json();
-    setStatus('live', 'Service online');
+    const sockets = Math.max(0, Number(data.sockets) || 0);
+    setStatus('live', `Service online · ${sockets} socket${sockets === 1 ? '' : 's'}`);
     if (statUptime) statUptime.textContent = formatUptime(data.uptime);
+    if (statSockets) statSockets.textContent = String(sockets);
   } catch {
     setStatus('down', 'Server offline');
     if (statUptime) statUptime.textContent = '—';
+    if (statSockets) statSockets.textContent = '—';
   }
 }
 
