@@ -1,5 +1,17 @@
 import { FOOTER } from '../../lib/brand.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
+import { downloadContentFromMessage } from '@whiskeysockets/baileys';
+
+const MESSAGE_WRAPPERS = [
+    'viewOnceMessageV2Extension',
+    'viewOnceMessageV2',
+    'viewOnceMessage',
+    'ephemeralMessage',
+    'documentWithCaptionMessage',
+    'deviceSentMessage',
+    'editedMessage',
+    'futureProofMessage',
+];
 
 const box = (title, body) => {
     const lines = String(body).split('\n').map(l => l.startsWith('│') ? l : `│ ${l}`).join('\n');
@@ -7,12 +19,13 @@ const box = (title, body) => {
 };
 
 const unwrapVO = (msg) => {
-    if (!msg) return null;
-    const voKeys = ['viewOnceMessageV2Extension', 'viewOnceMessageV2', 'viewOnceMessage'];
-    for (const k of voKeys) {
-        if (msg[k]?.message) return msg[k].message;
+    let current = msg;
+    for (let i = 0; i < 15 && current && typeof current === 'object'; i++) {
+        const key = MESSAGE_WRAPPERS.find((name) => current[name]?.message);
+        if (!key) break;
+        current = current[key].message;
     }
-    return msg;
+    return current || null;
 };
 
 const mediaKind = (inner) => {
@@ -24,6 +37,29 @@ const mediaKind = (inner) => {
 };
 
 const hasKeys = (mm) => !!(mm && (mm.url || mm.directPath || mm.mediaKey));
+
+async function downloadMedia(client, media, kind) {
+    let lastError = null;
+    try {
+        const stream = await downloadContentFromMessage(media, kind);
+        const chunks = [];
+        for await (const chunk of stream) chunks.push(chunk);
+        const buffer = Buffer.concat(chunks);
+        if (buffer.length) return buffer;
+    } catch (error) {
+        lastError = error;
+    }
+
+    for (const payload of [{ message: { [`${kind}Message`]: media } }, media]) {
+        try {
+            const buffer = await client.downloadMediaMessage(payload);
+            if (buffer?.length) return buffer;
+        } catch (error) {
+            lastError = error;
+        }
+    }
+    return { error: lastError };
+}
 
 export default {
     name: 'vv',
@@ -50,12 +86,13 @@ export default {
             const media = kind ? inner[kind + 'Message'] : null;
 
             let buffer = null;
+            let downloadError = null;
             let usedKind = kind;
             let usedMedia = media;
             if (media && hasKeys(media)) {
-                try {
-                    buffer = await client.downloadMediaMessage(media);
-                } catch (e) {}
+                const result = await downloadMedia(client, media, kind);
+                if (Buffer.isBuffer(result)) buffer = result;
+                else downloadError = result.error;
             }
 
             if (!buffer || !buffer.length) {
@@ -65,15 +102,21 @@ export default {
                     const fullKind = mediaKind(fullInner);
                     const fullMedia = fullKind ? fullInner[fullKind + 'Message'] : null;
                     if (fullMedia && hasKeys(fullMedia)) {
-                        buffer = await client.downloadMediaMessage(fullMedia);
-                        usedKind = fullKind;
-                        usedMedia = fullMedia;
+                        const result = await downloadMedia(client, fullMedia, fullKind);
+                        if (Buffer.isBuffer(result)) {
+                            buffer = result;
+                            usedKind = fullKind;
+                            usedMedia = fullMedia;
+                        } else {
+                            downloadError = result.error || downloadError;
+                        }
                     }
                 } catch (e) {}
             }
 
             if (!buffer || !buffer.length) {
-                return await fail('WhatsApp stripped the keys from this view-once, so there is nothing to download.\n│ Turn .antiviewonce on BEFORE someone sends one, then use .vv to get the saved copy.');
+                const detail = downloadError?.message ? `\n│ ${String(downloadError.message).slice(0, 100)}` : '';
+                return await fail(`Could not download this view-once media. WhatsApp may have removed its media keys, or the connection may have failed.${detail}\n│ Turn .antiviewonce on before a message arrives to save a copy.`);
             }
 
             const caption = box('Vɪᴇᴡ Oɴᴄᴇ', 'Here is your media.');

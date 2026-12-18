@@ -1,13 +1,14 @@
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { herokuAppName, getHerokuApiKey } from '../../config/settings.js';
-import { exec } from 'child_process';
+import { exec, execFile } from 'child_process';
 import { promisify } from 'util';
 import axios from 'axios';
 import fs from 'fs';
 import path from 'path';
 
 const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 const fmt = (msg) => `╭─❏ 「 UPDATE」\n│ ${msg}\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★
 𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`;
 const REPO = (process.env.GITHUB_REPO || 'earnwithrashid4913/Bug-').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
@@ -15,14 +16,14 @@ const SKIP = new Set(['.git','node_modules','.env','config.env','session.json','
 const doRestart = (root) => { setTimeout(() => exec('pm2 restart anime-md || pm2 restart all', { cwd: root }, () => process.exit(0)), 1500); };
 
 async function performGitUpdate(client, m, opts, root) {
-    await sendInteractive(client, m, fmt('Git repo — pulling latest code...'));
+    await sendInteractive(client, m, fmt('Git repo — fetching latest code...'));
     let branch = 'main';
     try {
         const r = await execAsync('git rev-parse --abbrev-ref HEAD', opts);
         if (r.stdout?.trim() && r.stdout.trim() !== 'HEAD') branch = r.stdout.trim();
     } catch {}
     await execAsync('git fetch origin', opts);
-    await execAsync('git reset --hard origin/' + branch, opts);
+    await execFileAsync('git', ['merge', '--ff-only', `origin/${branch}`], opts);
     const { stdout: head } = await execAsync('git rev-parse --short HEAD', opts);
     let depNote = 'deps ok';
     try { await execAsync('npm install --no-audit --no-fund', opts); depNote = 'deps installed'; } catch (e) { depNote = String(e.message||e).split('\n')[0]; }

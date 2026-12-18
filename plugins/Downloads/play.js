@@ -251,10 +251,16 @@ export default {
       return sendInteractive(client, m, `Usage: ${pfx}play <song name>\n\n${FOOTER}`);
     }
 
-    if (!global._animePlayLock) global._animePlayLock = new Map();
-    const lockKey = `${m.chat}|play|${query.toLowerCase()}`;
     const now = Date.now();
-    if (global._animePlayLock.get(lockKey) && now - global._animePlayLock.get(lockKey) < 8000) return;
+    if (!global._animePlayLock) global._animePlayLock = new Map();
+    for (const [key, startedAt] of global._animePlayLock) {
+      if (now - startedAt >= 8000) global._animePlayLock.delete(key);
+    }
+    const lockKey = `${m.chat}|play|${query.toLowerCase()}`;
+    if (global._animePlayLock.has(lockKey)) return;
+    if (global._animePlayLock.size >= 256) {
+      global._animePlayLock.delete(global._animePlayLock.keys().next().value);
+    }
     global._animePlayLock.set(lockKey, now);
 
     await client.sendMessage(m.chat, { react: { text: '⌛', key: reactKey } }).catch(() => {});
@@ -301,6 +307,8 @@ export default {
       console.error('[play]', e);
       await client.sendMessage(m.chat, { react: { text: '❌', key: reactKey } }).catch(() => {});
       await sendInteractive(client, m, `${String(e?.message || e)}\n\n${FOOTER}`);
+    } finally {
+      if (global._animePlayLock.get(lockKey) === now) global._animePlayLock.delete(lockKey);
     }
   },
 };

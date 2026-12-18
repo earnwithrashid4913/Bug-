@@ -1,34 +1,36 @@
 # Command Audit
 
-Generated: 2026-12-13
+Generated: 2026-12-18
 
 ## Totals
 
-- Plugin files scanned: **322**
-- Command names declared: **376**
-- Aliases declared: **700**
+- Plugin files scanned: **382**
+- Command names declared: **437**
+- Aliases declared: **784**
 - Duplicate command names: **0**
-- Shadowed or clashing aliases: **34**
-- Plugins registered by file name (function export): **139**
+- Shadowed or clashing aliases: **36**
+- Plugins registered by file name (function export): **162**
 - Plugins with no command declaration: **4**
 
 ## Plugins per folder
 
-- AI: 13
+- AI: 18
 - Anime: 13
 - Coding: 9
-- Downloads: 26
-- Editing: 26
+- Downloads: 34
+- Editing: 27
 - Effects: 1
-- General: 66
-- Groups: 53
+- General: 68
+- Groups: 64
 - Heroku: 4
+- NSFW: 4
 - Owner: 36
 - Privacy: 8
 - Reactions: 5
-- Search: 10
-- Settings: 40
-- Utils: 12
+- Search: 16
+- Settings: 41
+- Sports: 4
+- Utils: 30
 
 ## Duplicate command names (only the last one loads)
 
@@ -46,9 +48,11 @@ Generated: 2026-12-13
 - `bot` → alive (plugins/General/alive.js), start (plugins/General/bot.js)
 - `test` → alive (plugins/General/alive.js)
 - `status` → alive (plugins/General/alive.js), start (plugins/General/bot.js)
+- `bancheck` → bancheck (plugins/General/bancheck.js)
 - `alive` → start (plugins/General/bot.js)
 - `online` → start (plugins/General/bot.js), listonline (plugins/Groups/listonline.js)
 - `active` → start (plugins/General/bot.js), listactive (plugins/Groups/listactive.js)
+- `check` → start (plugins/General/bot.js), checkhost (plugins/Utils/checkhost.js)
 - `effectsmenu` → logomenu (plugins/General/logomenu.js)
 - `help` → menu (plugins/General/menu.js)
 - `fullmenu` → menu (plugins/General/menu.js)
