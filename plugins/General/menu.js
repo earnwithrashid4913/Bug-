@@ -357,10 +357,11 @@ export default {
       const hits = [];
       for (const name of Object.keys(commands || {})) {
         const n = String(name).toLowerCase();
+        const description = String(commands[name]?.description || commands[name]?.desc || '').toLowerCase();
         const als = Object.entries(aliases || {})
           .filter(([, v]) => v === name)
           .map(([a]) => a);
-        if (n.includes(query) || als.some((a) => String(a).toLowerCase().includes(query))) {
+        if (n.includes(query) || description.includes(query) || als.some((a) => String(a).toLowerCase().includes(query))) {
           hits.push({ name, aliases: als.slice(0, 4) });
         }
       }

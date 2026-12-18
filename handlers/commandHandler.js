@@ -253,5 +253,10 @@ export const commandsReady = (async () => {
   }
 
   await loadPlugins(pluginsPath);
+  // A command registered later in traversal order must still beat an alias
+  // registered earlier with the same spelling.
+  for (const alias of Object.keys(aliases)) {
+    if (commands[alias]) delete aliases[alias];
+  }
   console.log(`✅ [PLUGINS] Loaded ${totalCommands} command(s) from plugins/`);
 })();
