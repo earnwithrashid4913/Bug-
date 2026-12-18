@@ -197,13 +197,13 @@ function pruneBotSockets() {
   });
 }
 
-// Number of registered sockets whose connection is still open.
+// Number of registered sockets that are open and logged in.
 function countLiveSockets() {
   pruneBotSockets();
   let count = 0;
   for (const sock of global.botSockets) {
     try {
-      if (sock?.ws && sock.ws.isOpen !== false
+      if (sock?.user?.id && sock.ws && sock.ws.isOpen !== false
         && (sock.ws.readyState === undefined || sock.ws.readyState === 1)) count++;
     } catch {}
   }
