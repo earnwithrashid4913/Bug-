@@ -32,20 +32,20 @@ function cleanTmp(maxAgeMs = MAX_AGE_MS) {
 
 function cleanMemory() {
     try {
-        if (global._toxicGroupMetaCache instanceof Map && global._toxicGroupMetaCache.size > MAX_GROUP_CACHE) {
-            const entries = [...global._toxicGroupMetaCache.entries()]
+        if (global._animeGroupMetaCache instanceof Map && global._animeGroupMetaCache.size > MAX_GROUP_CACHE) {
+            const entries = [...global._animeGroupMetaCache.entries()]
                 .sort((a, b) => (a[1].time || 0) - (b[1].time || 0));
-            global._toxicGroupMetaCache.clear();
-            entries.slice(-TRIM_GROUP_CACHE).forEach(([k, v]) => global._toxicGroupMetaCache.set(k, v));
+            global._animeGroupMetaCache.clear();
+            entries.slice(-TRIM_GROUP_CACHE).forEach(([k, v]) => global._animeGroupMetaCache.set(k, v));
         }
     } catch {}
 
     try {
-        if (global._toxicPresenceMap instanceof Map && global._toxicPresenceMap.size > MAX_PRESENCE_MAP) {
-            const entries = [...global._toxicPresenceMap.entries()]
+        if (global._animePresenceMap instanceof Map && global._animePresenceMap.size > MAX_PRESENCE_MAP) {
+            const entries = [...global._animePresenceMap.entries()]
                 .sort((a, b) => (a[1].timestamp || 0) - (b[1].timestamp || 0));
-            global._toxicPresenceMap.clear();
-            entries.slice(-TRIM_PRESENCE_MAP).forEach(([k, v]) => global._toxicPresenceMap.set(k, v));
+            global._animePresenceMap.clear();
+            entries.slice(-TRIM_PRESENCE_MAP).forEach(([k, v]) => global._animePresenceMap.set(k, v));
         }
     } catch {}
 

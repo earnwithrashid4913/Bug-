@@ -7,7 +7,7 @@ const DEV_NUMBER = (process.env.OWNER_NUMBER || '').replace(/\D/g,'');
 
 export default {
     name: 'toxicai',
-    aliases: ['devai', 'toxicagent'],
+    aliases: ['devai', 'animeai', 'toxicagent', 'animeagent'],
     description: 'Toggle AnimeAgent GitHub AI (dev only)',
     run: async (context) => {
         const { client, m, args, prefix } = context;
@@ -25,7 +25,7 @@ ${body}\n╰───────────────\n★ 𝔓𝔬𝔴𝔢�
         if (senderNum !== DEV_NUMBER) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             return client.sendMessage(m.chat, {
-                text: fmt('TOXICAGENT', ['Access denied.', 'Dev-only feature. Not your toy.'])
+                text: fmt('ANIME AGENT', ['Access denied.', 'Dev-only feature. Not your toy.'])
             });
         }
 
@@ -35,23 +35,24 @@ ${body}\n╰───────────────\n★ 𝔓𝔬𝔴𝔢�
 
             if (value === 'on' || value === 'off') {
                 const newState = value === 'on';
-                await updateSetting('toxicagent', newState);
+                await updateSetting('animeagent', newState);
+                try { await updateSetting('toxicagent', newState); } catch {}
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
                 return client.sendMessage(m.chat, {
-                    text: fmt('TOXICAGENT', newState
+                    text: fmt('ANIME AGENT', newState
                         ? ['Status: ✅ ON', 'GitHub AI agent active. Just text me GitHub tasks.']
                         : ['Status: ❌ OFF', 'GitHub AI disabled.'])
                 });
             }
 
-            const isOn = settings.toxicagent === true || settings.toxicagent === 'true';
+            const isOn = settings.animeagent === true || settings.animeagent === 'true' || settings.toxicagent === true || settings.toxicagent === 'true';
 
           await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });
-          await sendInteractive(client, m, `╭─❏ 「 TOXICAI」
-│ Status: ${settings.toxicai ? 'ON ✅' : 'OFF ❌'}\n│ \n│ Options:\n│ ${prefix}toxicai on\n│ ${prefix}toxicai off\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`);
+          await sendInteractive(client, m, `╭─❏ 「 ANIME AI」
+│ Status: ${isOn ? 'ON ✅' : 'OFF ❌'}\n│ \n│ Options:\n│ ${prefix}toxicai on\n│ ${prefix}toxicai off\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★\n𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`);
 
         } catch {
-            client.sendMessage(m.chat, { text: fmt('TOXICAGENT', 'something broke. try again.') });
+            client.sendMessage(m.chat, { text: fmt('ANIME AGENT', 'something broke. try again.') });
         }
     }
 };

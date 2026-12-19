@@ -44,3 +44,4 @@ database/channels.json
 
 # Release archives
 *.zip
+database/bin/

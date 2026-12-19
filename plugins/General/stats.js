@@ -47,7 +47,7 @@ export default {
             const bName = botname || 'Anime-MD';
 
             const cmdCount = Object.keys(commands).length;
-            const groupCount = global._toxicGroupMetaCache?.size ?? '?';
+            const groupCount = global._animeGroupMetaCache?.size ?? '?';
 
             const sudoUsers = await getSudoUsers().catch(() => []);
             const bannedUsers = await getBannedUsers().catch(() => []);

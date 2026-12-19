@@ -117,7 +117,7 @@ function resolvePairedAuthDir(session, ownerId) {
 
 /**
  * Copy a successfully paired multi-file auth directory into the main
- * ./Session folder used by startToxic / useMultiFileAuthState, then trigger
+ * ./Session folder used by startAnime / useMultiFileAuthState, then trigger
  * a main-client reconnect so commands start working.
  */
 /**
@@ -302,14 +302,14 @@ async function promotePairedSessionToMain(session, ownerId) {
   setTimeout(() => {
     try {
       import('../index.js').then((mod) => {
-        if (typeof mod.startToxic === 'function') {
-          log('promote: restarting main WhatsApp client (startToxic) with promoted session...');
-          global._toxicNoSessionLogged = false;
-          mod.startToxic().catch((e) => warn('startToxic after promote failed:', e?.message || e));
+        if (typeof mod.startAnime === 'function') {
+          log('promote: restarting main WhatsApp client (startAnime) with promoted session...');
+          global._animeNoSessionLogged = false;
+          mod.startAnime().catch((e) => warn('startAnime after promote failed:', e?.message || e));
         } else {
-          warn('promote: startToxic not exported — restart the process manually');
+          warn('promote: startAnime not exported — restart the process manually');
         }
-      }).catch((e) => warn('promote: could not import startToxic:', e?.message || e));
+      }).catch((e) => warn('promote: could not import startAnime:', e?.message || e));
     } catch (e) {
       warn('promote restart error:', e?.message || e);
     }
@@ -429,7 +429,7 @@ export async function startTelegramPairing(options = {}) {
       await telegramController?.notifySessionConnected?.(ownerId, session).catch(() => {});
 
       // Promote Telegram-paired credentials into the main Session/ folder so
-      // Ultimate's primary Baileys client (startToxic) can use them.
+      // Ultimate's primary Baileys client (startAnime) can use them.
       // Wait briefly so post-link 515 saveCreds can finish writing to disk.
       // When the promotion cannot happen (main Session already owns another
       // number, creds missing, any error) fall back to running commands on the

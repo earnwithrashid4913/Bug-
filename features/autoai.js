@@ -46,7 +46,7 @@ function boxWrap(text) {
         }
     }
     const body = processed.join('\n');
-    return `╭─❏ 「 TOXIC-AI」
+    return `╭─❏ 「 ANIME AI」
 │
 ${body}\n╰───────────────\n★ 𝔓𝔬𝔴𝔢𝔯𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔉𝔦𝔁𝔄 ★
 𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`;

@@ -7,7 +7,7 @@ import { addSudoUser, getSudoUsers } from '../database/config.js';
 import { getCachedSettings } from '../lib/settingsCache.js';
 import { commands, totalCommands } from '../handlers/commandHandler.js';
 import { getDeviceMode } from '../lib/deviceMode.js';
-import { isToxicHosting } from '../lib/hostPlatform.js';
+import { isAnimeHosting } from '../lib/hostPlatform.js';
 
 const botName = process.env.BOTNAME || "Anime-MD";
 let hasSentStartMessage = false;
@@ -120,9 +120,9 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
       botJid = botJid.split(':')[0] + '@s.whatsapp.net';
     }
 
-    const hostedOnToxicHosting = await isToxicHosting();
+    const hostedOnAnimeHosting = await isAnimeHosting();
 
-    if (hostedOnToxicHosting) {
+    if (hostedOnAnimeHosting) {
       const canProceed = await runTrialCheck(socket, userId, botJid);
       if (!canProceed) return;
 

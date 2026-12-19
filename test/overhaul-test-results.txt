@@ -1,0 +1,35 @@
+ANIME-MD overhaul test results — 2026-12-19T07:12:08Z
+
+[1] Syntax check (all tracked .js/.cjs/.mjs except web-pairing)
+checked=486 failed=0
+
+[test/menu-html-smoke.mjs]
+  fallback payload:  26,407 bytes
+  malicious payload: 26,692 bytes
+  sparse payload:    26,044 bytes
+  limit:             1,500,000 bytes
+exit=0
+
+[test/overhaul-theme-menu.test.mjs]
+theme + menu tests PASSED
+exit=0
+
+[test/overhaul-media.test.mjs]
+  code: 'COOKIES_OR_AUTH',
+  message: "ERROR: Sign in to confirm you're not a bot. Use --cookies to pass cookies.\n"
+}
+media pipeline tests PASSED
+exit=0
+
+[test/overhaul-migration-pairing.test.mjs]
+[TELEGRAM] enabled=true but botToken is missing or still a placeholder in config.js — Telegram pairing skipped (bot continues).
+migration + branding + pairing tests PASSED (491 files scanned)
+exit=0
+
+[test/overhaul-vv-routing.test.mjs]
+✅ [DB] Using JSON file database (whatsasena.json)
+[TELEGRAM] enabled=true but botToken is missing or still a placeholder in config.js — Telegram pairing skipped (bot continues).
+✅ [PLUGINS] Loaded 426 command(s) from plugins/
+vv + routing + carousel tests PASSED (commands loaded: 426)
+exit=0
+

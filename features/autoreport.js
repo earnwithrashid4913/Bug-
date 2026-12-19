@@ -299,10 +299,10 @@ import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
           const groupName = groupMeta.subject || targetGroupJid;
           const members = groupMeta.participants?.length || 0;
 
-          const allCounts = global._toxicMsgCounts || {};
-          const allCountsToday = global._toxicMsgCountsToday || {};
-          const allCountsByGroup = global._toxicMsgCountsByGroup || {};
-          const pushNames = globalThis._toxicPushNames || new Map();
+          const allCounts = global._animeMsgCounts || {};
+          const allCountsToday = global._animeMsgCountsToday || {};
+          const allCountsByGroup = global._animeMsgCountsByGroup || {};
+          const pushNames = globalThis._animePushNames || new Map();
           const participants = groupMeta.participants || [];
 
           function resolvePhone(p) {

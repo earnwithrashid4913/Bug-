@@ -1,6 +1,7 @@
 // file: plugins/General/menu.js
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 const __filename = fileURLToPath(import.meta.url);
@@ -25,6 +26,60 @@ const FULL_FOOTER =
 𝔇𝔢𝔳𝔢𝔩𝔬𝔭𝔢𝔡 𝔟𝔶 𝔒𝔫𝔩𝔶 𝔊𝔒𝔄𝔗𝔖`;
 
 const HTML_BYTE_LIMIT = 1_500_000;
+
+let BOT_VERSION = '2.0.1';
+try {
+  const _pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', '..', 'package.json'), 'utf8'));
+  if (_pkg?.version) BOT_VERSION = String(_pkg.version);
+} catch {}
+
+/** Real live status for the WebView: open, logged-in sockets + server facts. */
+function collectLiveInfo(client, mode) {
+  let sockets = [];
+  try {
+    const list = Array.isArray(global.botSockets) ? global.botSockets : [];
+    sockets = list.filter((sock) => {
+      try {
+        if (!sock || !sock.user?.id || !sock.ws || sock.ws.isOpen === false) return false;
+        return sock.ws.readyState == null || sock.ws.readyState === 1;
+      } catch {
+        return false;
+      }
+    });
+  } catch {}
+  const socketIds = [];
+  for (const sock of sockets) {
+    try {
+      let id = String(sock.user.id).split(':')[0].split('@')[0];
+      if (id && !socketIds.includes(id)) socketIds.push(id);
+    } catch {}
+  }
+  let botJid = '';
+  let botNumber = '';
+  try {
+    botJid = client?.user?.id ? String(client.user.id) : '';
+    botNumber = botJid.split(':')[0].split('@')[0];
+  } catch {}
+  let memoryMB = null;
+  try { memoryMB = Math.round(process.memoryUsage().rss / 1024 / 1024); } catch {}
+  return {
+    serviceOnline: true,
+    sockets: sockets.length,
+    socketIds,
+    botJid,
+    botNumber,
+    uptimeSeconds: Math.floor(process.uptime()),
+    memoryMB,
+    nodeVersion: process.version,
+    platform: `${process.platform}/${process.arch}`,
+    pid: process.pid,
+    hostname: (() => { try { return os.hostname(); } catch { return ''; } })(),
+    serverTime: new Date().toISOString(),
+    mode: String(mode || 'public'),
+    version: BOT_VERSION,
+    snapshotAt: Date.now(),
+  };
+}
 
 const getTimeGreeting = () => {
   try {
@@ -426,6 +481,7 @@ ${FULL_FOOTER}`;
         botLogoUrl: LOGO_URL,
         avatarUrl: '',
         bannerUrl: process.env.MENU_BANNER_URL || 'https://files.catbox.moe/cvdoo3.png',
+        live: collectLiveInfo(client, mode),
       });
       const bytes = Buffer.byteLength(html, 'utf8');
       if (bytes > HTML_BYTE_LIMIT) {

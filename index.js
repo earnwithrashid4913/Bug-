@@ -101,7 +101,7 @@ process.stdout.write = function(chunk, encoding, callback) {
     return _origWrite(chunk, encoding, callback);
 };
 
-import toxicConnect, { useMultiFileAuthState, DisconnectReason, downloadContentFromMessage, jidDecode, proto, getContentType, makeCacheableSignalKeyStore, Browsers, generateWAMessageContent, generateWAMessageFromContent, jidNormalizedUser, S_WHATSAPP_NET, ALL_WA_PATCH_NAMES, fetchLatestWaWebVersion } from '@whiskeysockets/baileys';
+import animeConnect, { useMultiFileAuthState, DisconnectReason, downloadContentFromMessage, jidDecode, proto, getContentType, makeCacheableSignalKeyStore, Browsers, generateWAMessageContent, generateWAMessageFromContent, jidNormalizedUser, S_WHATSAPP_NET, ALL_WA_PATCH_NAMES, fetchLatestWaWebVersion } from '@whiskeysockets/baileys';
 import { makeStore } from './lib/MakeStore.js';
 import crmstore from './lib/crmstore.js';
 global.crmstore = crmstore;
@@ -127,7 +127,8 @@ import { DateTime } from 'luxon';
 import { commands, totalCommands, commandsReady } from './handlers/commandHandler.js';
 import groupEvents from './handlers/eventHandler.js';
 import connectionHandler from './handlers/connectionHandler.js';
-import toxic from './src/toxic.js';
+import animeHandler from './src/anime.js';
+import { installThemeInterceptor } from './lib/theme.js';
 import antibot from './features/antibot.js';
 import './features/cleanup.js';
 import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
@@ -230,6 +231,7 @@ export function registerBotSocket(sock, label = 'socket') {
 function decorateClient(client) {
   if (!client || client._stealthPatched) return client;
   client._stealthPatched = true;
+  installThemeInterceptor(client);
   const _origSend = client.sendMessage.bind(client);
   client.sendMessage = async function (jid, content, options) {
     // Never send to @lid — WhatsApp returns not-acceptable
@@ -287,7 +289,7 @@ export function bindLinkedSocket(sock, label = 'linked') {
       if (!messages.length) return;
       const mek = messages[0];
       if (!mek || !mek.key) return;
-      global._toxicLastActivity = Date.now();
+      global._animeLastActivity = Date.now();
 
       if (mek.message?.protocolMessage || mek.message?.senderKeyDistributionMessage) return;
       if (mek.messageStubType) return;
@@ -356,7 +358,7 @@ export function bindLinkedSocket(sock, label = 'linked') {
       const m = smsg(sock, mek, store, remoteJid);
       m.sender = sender;
       m.chat = remoteJid;
-      await toxic(sock, m, { messages, type }, store);
+      await animeHandler(sock, m, { messages, type }, store);
     } catch (e) {
       console.log(`❌ [${label}] message handler error:`, e?.stack || e?.message || e);
     }
@@ -641,7 +643,7 @@ async function resolveLidForStatus(sock, rawLidJid) {
     }
   } catch {}
   try {
-    const cachedMetas = global._toxicGroupMetaCache ? [...global._toxicGroupMetaCache.values()].map(e => e.data) : [];
+    const cachedMetas = global._animeGroupMetaCache ? [...global._animeGroupMetaCache.values()].map(e => e.data) : [];
     const allGroups = cachedMetas.length > 0 ? cachedMetas : Object.values(await sock.groupFetchAllParticipating());
     for (const meta of allGroups || []) {
       for (const p of meta.participants || []) {
@@ -710,21 +712,21 @@ let storeWriteInterval = null;
 let memoryCheckInterval = null;
 let processedCallsInterval = null;
 let watchdogInterval = null;
-if (global._toxicLastActivity === undefined) global._toxicLastActivity = Date.now();
+if (global._animeLastActivity === undefined) global._animeLastActivity = Date.now();
 
 let reconnectAttempts = 0;
 const maxReconnectAttempts = 15;
 const baseReconnectDelay = 2000;
 let followed = false;
 
-if (global._toxicCurrentClient === undefined) global._toxicCurrentClient = null;
-if (global._toxicIsStarting === undefined) global._toxicIsStarting = false;
-if (global._toxicReconnectTimer === undefined) global._toxicReconnectTimer = null;
-if (global._toxicShuttingDown === undefined) global._toxicShuttingDown = false;
+if (global._animeCurrentClient === undefined) global._animeCurrentClient = null;
+if (global._animeIsStarting === undefined) global._animeIsStarting = false;
+if (global._animeReconnectTimer === undefined) global._animeReconnectTimer = null;
+if (global._animeShuttingDown === undefined) global._animeShuttingDown = false;
 
-async function startToxic() {
-  if (global._toxicIsStarting) return;
-  global._toxicIsStarting = true;
+async function startAnime() {
+  if (global._animeIsStarting) return;
+  global._animeIsStarting = true;
 
   try {
     if (!fs.existsSync(sessionName)) fs.mkdirSync(sessionName, { recursive: true });
@@ -732,9 +734,9 @@ async function startToxic() {
     await commandsReady;
     await restoreFromGist().catch(e => console.log('❌ [DB RESTORE]:', e.message));
 
-    if (global._toxicReconnectTimer) {
-      clearTimeout(global._toxicReconnectTimer);
-      global._toxicReconnectTimer = null;
+    if (global._animeReconnectTimer) {
+      clearTimeout(global._animeReconnectTimer);
+      global._animeReconnectTimer = null;
     }
 
     if (cleanupInterval) clearInterval(cleanupInterval);
@@ -756,52 +758,52 @@ async function startToxic() {
 
     watchdogInterval = setInterval(async () => {
       try {
-        const cl = global._toxicCurrentClient;
-        if (!cl || global._toxicShuttingDown || global._toxicIsStarting) return;
-        const silentMs = Date.now() - global._toxicLastActivity;
+        const cl = global._animeCurrentClient;
+        if (!cl || global._animeShuttingDown || global._animeIsStarting) return;
+        const silentMs = Date.now() - global._animeLastActivity;
         if (silentMs < 5 * 60 * 1000) return;
         if (!cl.ws || !cl.ws.isOpen) {
           console.log('⚠️ [WATCHDOG] WebSocket not open — reconnecting...');
-          global._toxicCurrentClient = null;
+          global._animeCurrentClient = null;
           try { cl.ev.removeAllListeners(); } catch {}
           try { cl.ws?.close(); } catch {}
-          if (!global._toxicReconnectTimer) {
-            global._toxicReconnectTimer = setTimeout(() => { global._toxicReconnectTimer = null; startToxic(); }, 3000);
+          if (!global._animeReconnectTimer) {
+            global._animeReconnectTimer = setTimeout(() => { global._animeReconnectTimer = null; startAnime(); }, 3000);
           }
         } else {
           try {
             await cl.query({ tag: 'iq', attrs: { to: 's.whatsapp.net', xmlns: 'passive', type: 'set' }, content: [{ tag: 'active', attrs: {} }] });
           } catch(e) {
             console.log('⚠️ [WATCHDOG] Ping failed — forcing reconnect...');
-            global._toxicCurrentClient = null;
+            global._animeCurrentClient = null;
             try { cl.ev.removeAllListeners(); } catch {}
             try { cl.ws?.close(); } catch {}
-            if (!global._toxicReconnectTimer) {
-              global._toxicReconnectTimer = setTimeout(() => { global._toxicReconnectTimer = null; startToxic(); }, 3000);
+            if (!global._animeReconnectTimer) {
+              global._animeReconnectTimer = setTimeout(() => { global._animeReconnectTimer = null; startAnime(); }, 3000);
             }
           }
-          global._toxicLastActivity = Date.now();
+          global._animeLastActivity = Date.now();
         }
       } catch {}
     }, 30 * 1000);
 
-    if (global._toxicCurrentClient) {
+    if (global._animeCurrentClient) {
       try {
-        global._toxicShuttingDown = true;
-        global._toxicCurrentClient.ev.removeAllListeners();
-        global._toxicCurrentClient.ws.removeAllListeners();
-        try { global._toxicCurrentClient.end(new Error("Restarting client")); } catch (e) {}
-        try { global._toxicCurrentClient.ws.close(); } catch (e) {}
+        global._animeShuttingDown = true;
+        global._animeCurrentClient.ev.removeAllListeners();
+        global._animeCurrentClient.ws.removeAllListeners();
+        try { global._animeCurrentClient.end(new Error("Restarting client")); } catch (e) {}
+        try { global._animeCurrentClient.ws.close(); } catch (e) {}
       } catch (e) {} finally {
-        global._toxicCurrentClient = null;
-        global._toxicShuttingDown = false;
+        global._animeCurrentClient = null;
+        global._animeShuttingDown = false;
       }
     }
 
     let settingss = await getCachedSettings();
     if (!settingss) {
       console.log('❌ ANIME-MD FAILED TO CONNECT - Settings not found');
-      global._toxicIsStarting = false;
+      global._animeIsStarting = false;
       return;
     }
 
@@ -852,7 +854,7 @@ async function startToxic() {
       console.log('📂 [SESSION] No existing creds in', sessionName, '— will need pairing');
     }
 
-    const client = toxicConnect({
+    const client = animeConnect({
       printQRInTerminal: false,
       syncFullHistory: false,
       markOnlineOnConnect: false,
@@ -889,7 +891,7 @@ async function startToxic() {
       }
     });
 
-    global._toxicCurrentClient = client;
+    global._animeCurrentClient = client;
     global.currentSock = client;
     currentSock = client;
 
@@ -971,16 +973,29 @@ async function startToxic() {
         .replace(/[\s+\-()]/g, '')
         .replace(/\D/g, '');
       if (pairNumber && pairNumber.length >= 7) {
-        console.log('📱 No valid session — requesting pairing code for', pairNumber, '...');
-        setTimeout(async () => {
-          try {
-            const code = await client.requestPairingCode(pairNumber);
-            console.log('🔐 PAIRING CODE:', code);
-            console.log('👉 WhatsApp → Linked Devices → Link with phone number → enter this code');
-          } catch (err) {
-            console.log('❌ Pairing code error:', err?.message || err);
-          }
-        }, 3000);
+        const _now = Date.now();
+        const _prevPair = global._animePairingRequest;
+        if (_prevPair && _prevPair.number === pairNumber && _prevPair.code && _now - _prevPair.at < 5 * 60 * 1000) {
+          const left = Math.max(1, Math.ceil((_prevPair.at + 5 * 60 * 1000 - _now) / 60000));
+          console.log(`🔐 [PAIRING] Code already issued for ${pairNumber} (about ${left} min left). Waiting for the device link — no duplicate request.`);
+        } else {
+          console.log('📱 No valid session — requesting pairing code for', pairNumber, '...');
+          client._animePairRequested = false;
+          setTimeout(async () => {
+            if (client._animePairRequested) return;
+            client._animePairRequested = true;
+            try {
+              const code = await client.requestPairingCode(pairNumber);
+              global._animePairingRequest = { number: pairNumber, code, at: Date.now() };
+              console.log('🔐 PAIRING CODE:', code);
+              console.log('👉 WhatsApp → Linked Devices → Link with phone number → enter this code');
+              console.log('⏳ Waiting for WhatsApp to confirm the device link...');
+            } catch (err) {
+              client._animePairRequested = false;
+              console.log('❌ Pairing code error:', err?.message || err);
+            }
+          }, 3000);
+        }
       } else {
         console.log('📱 No valid session — pair via Telegram or set OWNER_NUMBER / PAIRING_NUMBER env (digits only, with country code)');
       }
@@ -1134,7 +1149,7 @@ async function startToxic() {
     client._animeUpsertBound = true;
     client.ev.on("messages.upsert", async ({ messages, type }) => {
         try {
-          global._toxicLastActivity = Date.now();
+          global._animeLastActivity = Date.now();
           if (!messages || !messages.length) return;
           const mek = messages[0];
           if (!mek || !mek.key) return;
@@ -1280,16 +1295,16 @@ async function startToxic() {
           }
 
           if (type !== 'notify' && remoteJid !== 'status@broadcast' && !remoteJid?.endsWith('@newsletter')) return;
-          if (!global._toxicSeenIds) global._toxicSeenIds = new Set();
+          if (!global._animeSeenIds) global._animeSeenIds = new Set();
           const _msgId = mek?.key?.id;
           // Dedup by id + jid + fromMe to stop double-delivery (upsert + deviceSent)
           const _dedupKey = `${remoteJid || ''}|${_msgId || ''}|${mek.key?.fromMe ? 1 : 0}`;
           if (_msgId) {
-            if (global._toxicSeenIds.has(_dedupKey)) {
+            if (global._animeSeenIds.has(_dedupKey)) {
               return;
             }
-            global._toxicSeenIds.add(_dedupKey);
-            if (global._toxicSeenIds.size > 800) { const _old = global._toxicSeenIds.values().next().value; global._toxicSeenIds.delete(_old); }
+            global._animeSeenIds.add(_dedupKey);
+            if (global._animeSeenIds.size > 800) { const _old = global._animeSeenIds.values().next().value; global._animeSeenIds.delete(_old); }
           }
           const settings = getCachedSettingsSync();
           getCachedSettings().catch(() => {});
@@ -1320,7 +1335,7 @@ async function startToxic() {
           mek.message = Object.keys(mek.message)[0] === "ephemeralMessage" ? mek.message.ephemeralMessage.message : mek.message;
           if (!mek.message) return;
           const isStealthOn = settings.stealth === 'true' || settings.stealth === true;
-          // Always process; mode/public gating is handled in src/toxic.js so public mode works for all users
+          // Always process; mode/public gating is handled in src/anime.js so public mode works for all users
           // if (!client.public && !mek.key.fromMe) return;
 
           let sender = mek.key.participant || mek.key.remoteJid;
@@ -1392,7 +1407,7 @@ async function startToxic() {
               chat: remoteJid,
               isGroup: remoteJid.endsWith('@g.us')
             };
-            toxic(client, btnM, { type: "notify" }, store).catch(e => console.log('❌ [ANIME-MD BUTTON]:', e?.message || e));
+            animeHandler(client, btnM, { type: "notify" }, store).catch(e => console.log('❌ [ANIME-MD BUTTON]:', e?.message || e));
             setImmediate(() => {
               if (settings?.autoread === true || settings?.autoread === 'true' || settings?.autoread === 1) {
                 client.readMessages([mek.key]).catch(() => {});
@@ -1449,25 +1464,25 @@ async function startToxic() {
             const _resolvedSender = (_altJid && !_altJid.endsWith('@lid')) ? _altJid : sender;
             const _sPhone = _resolvedSender.split('@')[0].split(':')[0].replace(/\D/g, '');
             if (_sPhone && !_sPhone.includes('@')) {
-              if (!global._toxicMsgCounts) global._toxicMsgCounts = {};
-              if (!global._toxicMsgCountsToday) global._toxicMsgCountsToday = {};
-              if (!global._toxicMsgCountsByGroup) global._toxicMsgCountsByGroup = {};
-              global._toxicMsgCounts[_sPhone] = (global._toxicMsgCounts[_sPhone] || 0) + 1;
-              global._toxicMsgCountsToday[_sPhone] = (global._toxicMsgCountsToday[_sPhone] || 0) + 1;
+              if (!global._animeMsgCounts) global._animeMsgCounts = {};
+              if (!global._animeMsgCountsToday) global._animeMsgCountsToday = {};
+              if (!global._animeMsgCountsByGroup) global._animeMsgCountsByGroup = {};
+              global._animeMsgCounts[_sPhone] = (global._animeMsgCounts[_sPhone] || 0) + 1;
+              global._animeMsgCountsToday[_sPhone] = (global._animeMsgCountsToday[_sPhone] || 0) + 1;
               const _gKey = remoteJid + ':' + _sPhone;
-              global._toxicMsgCountsByGroup[_gKey] = (global._toxicMsgCountsByGroup[_gKey] || 0) + 1;
+              global._animeMsgCountsByGroup[_gKey] = (global._animeMsgCountsByGroup[_gKey] || 0) + 1;
               const _isSticker = !!(mek.message?.stickerMessage || mek.message?.ephemeralMessage?.message?.stickerMessage || mek.message?.viewOnceMessage?.message?.stickerMessage);
               if (_isSticker) {
-                if (!global._toxicStickerCounts) global._toxicStickerCounts = {};
-                if (!global._toxicStickerCountsByGroup) global._toxicStickerCountsByGroup = {};
-                global._toxicStickerCounts[_sPhone] = (global._toxicStickerCounts[_sPhone] || 0) + 1;
-                global._toxicStickerCountsByGroup[_gKey] = (global._toxicStickerCountsByGroup[_gKey] || 0) + 1;
+                if (!global._animeStickerCounts) global._animeStickerCounts = {};
+                if (!global._animeStickerCountsByGroup) global._animeStickerCountsByGroup = {};
+                global._animeStickerCounts[_sPhone] = (global._animeStickerCounts[_sPhone] || 0) + 1;
+                global._animeStickerCountsByGroup[_gKey] = (global._animeStickerCountsByGroup[_gKey] || 0) + 1;
               }
               const _pn = mek.pushName || '';
               if (_pn) {
-                if (!globalThis._toxicPushNames) globalThis._toxicPushNames = new Map();
-                globalThis._toxicPushNames.set(_sPhone, _pn);
-                if (globalThis._toxicPushNames.size > 4000) globalThis._toxicPushNames.delete(globalThis._toxicPushNames.keys().next().value);
+                if (!globalThis._animePushNames) globalThis._animePushNames = new Map();
+                globalThis._animePushNames.set(_sPhone, _pn);
+                if (globalThis._animePushNames.size > 4000) globalThis._animePushNames.delete(globalThis._animePushNames.keys().next().value);
                 if (globalThis.lidPhoneCache && mek.key.participant && mek.key.participant.endsWith('@lid')) {
                   const _lidNum = mek.key.participant.split('@')[0].split(':')[0];
                   if (_lidNum && !globalThis.lidPhoneCache.has(_lidNum)) {
@@ -1477,7 +1492,7 @@ async function startToxic() {
               }
             }
           }
-          toxic(client, m, { type: "notify" }, store).catch(e => console.log('❌ [ANIME-MD ASYNC]:', e.message));
+          animeHandler(client, m, { type: "notify" }, store).catch(e => console.log('❌ [ANIME-MD ASYNC]:', e.message));
           setImmediate(() => {
               if (settings?.autoread === true || settings?.autoread === 'true' || settings?.autoread === 1) { client.readMessages([mek.key]).catch(() => {}); }
               if (remoteJid.endsWith('@s.whatsapp.net') && presence && presence !== 'off') {
@@ -1538,25 +1553,25 @@ async function startToxic() {
     });
 
     client.ev.on("presence.update", ({ id, presences }) => {
-      if (!global._toxicPresenceMap) global._toxicPresenceMap = new Map();
+      if (!global._animePresenceMap) global._animePresenceMap = new Map();
       for (const [jid, data] of Object.entries(presences || {})) {
         const _entry = { ...data, timestamp: Date.now() };
-        global._toxicPresenceMap.set(jid, _entry);
+        global._animePresenceMap.set(jid, _entry);
         const _rawNum = jid.split('@')[0].split(':')[0].replace(/\D/g, '');
         if (_rawNum) {
           if (jid.endsWith('@lid')) {
-            global._toxicPresenceMap.set(_rawNum + '@lid', _entry);
+            global._animePresenceMap.set(_rawNum + '@lid', _entry);
             const _phone = globalThis.lidPhoneCache?.get(_rawNum);
             if (_phone) {
               const _phoneStr = String(_phone).replace(/\D/g, '');
-              global._toxicPresenceMap.set(_phoneStr + '@s.whatsapp.net', _entry);
-              global._toxicPresenceMap.set(_phoneStr, _entry);
+              global._animePresenceMap.set(_phoneStr + '@s.whatsapp.net', _entry);
+              global._animePresenceMap.set(_phoneStr, _entry);
             }
           } else {
-            global._toxicPresenceMap.set(_rawNum + '@s.whatsapp.net', _entry);
-            global._toxicPresenceMap.set(_rawNum, _entry);
+            global._animePresenceMap.set(_rawNum + '@s.whatsapp.net', _entry);
+            global._animePresenceMap.set(_rawNum, _entry);
             const _lid = globalThis.phoneLidCache?.get(_rawNum);
-            if (_lid) global._toxicPresenceMap.set(_lid + '@lid', _entry);
+            if (_lid) global._animePresenceMap.set(_lid + '@lid', _entry);
           }
         }
       }
@@ -1567,22 +1582,26 @@ async function startToxic() {
       const reason = lastDisconnect?.error ? new Boom(lastDisconnect.error).output.statusCode : null;
 
       if (connection !== "open") {
-        if (global._toxicKeepalive) { clearInterval(global._toxicKeepalive); global._toxicKeepalive = null; }
-        if (global._toxicDrainInterval) { clearInterval(global._toxicDrainInterval); global._toxicDrainInterval = null; }
-        if (global._toxicDrainTimer) { clearTimeout(global._toxicDrainTimer); global._toxicDrainTimer = null; }
-        if (global._toxicGhost) { clearInterval(global._toxicGhost); global._toxicGhost = null; }
+        if (global._animeKeepalive) { clearInterval(global._animeKeepalive); global._animeKeepalive = null; }
+        if (global._animeDrainInterval) { clearInterval(global._animeDrainInterval); global._animeDrainInterval = null; }
+        if (global._animeDrainTimer) { clearTimeout(global._animeDrainTimer); global._animeDrainTimer = null; }
+        if (global._animeGhost) { clearInterval(global._animeGhost); global._animeGhost = null; }
       }
 
       if (connection === "open") {
+        if (global._animePairingRequest) {
+          global._animePairingRequest = null;
+          console.log('✅ [PAIRING] Device linked — real WhatsApp connection confirmed.');
+        }
         if (typeof client.resyncAppState === 'function') {
           client.resyncAppState(ALL_WA_PATCH_NAMES, true).catch(() => {});
           console.log('🔄 App state resync started');
         }
-        global._toxicSessionTs = Math.floor(Date.now() / 1000);
-        global._toxicSeenIds = new Set();
-        global._toxicRealTime = false;
+        global._animeSessionTs = Math.floor(Date.now() / 1000);
+        global._animeSeenIds = new Set();
+        global._animeRealTime = false;
         reconnectAttempts = 0;
-        global._toxicLastActivity = Date.now();
+        global._animeLastActivity = Date.now();
         if (!followed) {
           followed = true;
           try { await autoFollowChannels(client, (line) => console.log(line)); } catch {}
@@ -1593,21 +1612,21 @@ async function startToxic() {
         console.log(chalk.green(`> `) + chalk.white(`\`々\` 𝐒𝐭𝐚𝐭𝐮𝐬 : `) + chalk.green(`Started Successfully ✓`));
         console.log(chalk.green(`> `) + chalk.white(`\`々\` 𝐌𝐨𝐝𝐞 : `) + chalk.cyan(`${settingss.mode || 'public'}`));
         console.log(chalk.green(`╰───────────────\n`));
-        global._toxicConnectTime = Date.now();
-        if (global._toxicDrainTimer) clearTimeout(global._toxicDrainTimer);
-        if (global._toxicDrainInterval) clearInterval(global._toxicDrainInterval);
+        global._animeConnectTime = Date.now();
+        if (global._animeDrainTimer) clearTimeout(global._animeDrainTimer);
+        if (global._animeDrainInterval) clearInterval(global._animeDrainInterval);
         const _drainBuf = () => { try { if (typeof client.ev.flush === 'function') client.ev.flush(true); } catch {} };
-        global._toxicDrainTimer = setTimeout(_drainBuf, 500);
-        if (global._toxicKeepalive) clearInterval(global._toxicKeepalive);
-        global._toxicKeepalive = null;
+        global._animeDrainTimer = setTimeout(_drainBuf, 500);
+        if (global._animeKeepalive) clearInterval(global._animeKeepalive);
+        global._animeKeepalive = null;
 
-        if (global._toxicGhost) clearInterval(global._toxicGhost);
+        if (global._animeGhost) clearInterval(global._animeGhost);
 
         if (client.ws && typeof client.ws.on === 'function') {
           client.ws.on('close', () => {
             console.log('🔌 [WS CLOSE] WebSocket closed');
-            if (!global._toxicShuttingDown && !global._toxicReconnectTimer) {
-              global._toxicReconnectTimer = setTimeout(() => { global._toxicReconnectTimer = null; startToxic(); }, 3000);
+            if (!global._animeShuttingDown && !global._animeReconnectTimer) {
+              global._animeReconnectTimer = setTimeout(() => { global._animeReconnectTimer = null; startAnime(); }, 3000);
             }
           });
           client.ws.on('CB:ib', (node) => {
@@ -1627,9 +1646,9 @@ async function startToxic() {
         setTimeout(async () => {
           try {
             const groups = await client.groupFetchAllParticipating();
-            if (!global._toxicGroupMetaCache) global._toxicGroupMetaCache = new Map();
+            if (!global._animeGroupMetaCache) global._animeGroupMetaCache = new Map();
             for (const [jid, meta] of Object.entries(groups || {})) {
-              global._toxicGroupMetaCache.set(jid, { data: meta, time: Date.now() });
+              global._animeGroupMetaCache.set(jid, { data: meta, time: Date.now() });
             }
             const { getSudoUsers } = await import('./database/config.js');
             const sudoList = await getSudoUsers().catch(() => []);
@@ -1637,17 +1656,17 @@ async function startToxic() {
           } catch {}
         }, 4000);
 
-        if (global._toxicBatchPoll) clearInterval(global._toxicBatchPoll);
-        global._toxicBatchPoll = null;
+        if (global._animeBatchPoll) clearInterval(global._animeBatchPoll);
+        global._animeBatchPoll = null;
       }
 
       if (connection === "close") {
-        if (global._toxicShuttingDown) return;
-        global._toxicCurrentClient = null;
+        if (global._animeShuttingDown) return;
+        global._animeCurrentClient = null;
 
         if (reason === DisconnectReason.loggedOut || reason === 401) {
-          global._toxicShuttingDown = true;
-          if (global._toxicReconnectTimer) { clearTimeout(global._toxicReconnectTimer); global._toxicReconnectTimer = null; }
+          global._animeShuttingDown = true;
+          if (global._animeReconnectTimer) { clearTimeout(global._animeReconnectTimer); global._animeReconnectTimer = null; }
           clearMainSession();
           invalidateSettingsCache();
           console.log(chalk.red('\n╭─❏ 「 SESSION LOGGED OUT 」'));
@@ -1663,10 +1682,10 @@ async function startToxic() {
         if (reason === DisconnectReason.restartRequired || reason === 515) {
           console.log('🔄 [SESSION] 515 RESTART_REQUIRED received — waiting 2s for saveCreds, then reconnecting...');
           reconnectAttempts = 0;
-          if (!global._toxicReconnectTimer) {
-            global._toxicReconnectTimer = setTimeout(() => {
-              global._toxicReconnectTimer = null;
-              startToxic();
+          if (!global._animeReconnectTimer) {
+            global._animeReconnectTimer = setTimeout(() => {
+              global._animeReconnectTimer = null;
+              startAnime();
             }, 2000);
           }
           return;
@@ -1675,23 +1694,23 @@ async function startToxic() {
         if (reason === DisconnectReason.connectionClosed || reason === DisconnectReason.connectionLost || reason === DisconnectReason.timedOut || reason === 408 || reason === 503 || reason === 500) {
           const delay = Math.min(baseReconnectDelay * Math.pow(1.5, reconnectAttempts), 30000);
           reconnectAttempts++;
-          if (!global._toxicReconnectTimer) global._toxicReconnectTimer = setTimeout(() => { global._toxicReconnectTimer = null; startToxic(); }, delay);
+          if (!global._animeReconnectTimer) global._animeReconnectTimer = setTimeout(() => { global._animeReconnectTimer = null; startAnime(); }, delay);
           return;
         }
 
         if (reconnectAttempts < maxReconnectAttempts) {
           const delay = Math.min(baseReconnectDelay * Math.pow(2, reconnectAttempts), 60000);
           reconnectAttempts++;
-          if (!global._toxicReconnectTimer) global._toxicReconnectTimer = setTimeout(() => { global._toxicReconnectTimer = null; startToxic(); }, delay);
+          if (!global._animeReconnectTimer) global._animeReconnectTimer = setTimeout(() => { global._animeReconnectTimer = null; startAnime(); }, delay);
           return;
         } else {
           reconnectAttempts = 0;
-          if (!global._toxicReconnectTimer) global._toxicReconnectTimer = setTimeout(() => { global._toxicReconnectTimer = null; startToxic(); }, 30000);
+          if (!global._animeReconnectTimer) global._animeReconnectTimer = setTimeout(() => { global._animeReconnectTimer = null; startAnime(); }, 30000);
           return;
         }
       }
 
-      try { await connectionHandler(client, update, startToxic); } catch (error) {}
+      try { await connectionHandler(client, update, startAnime); } catch (error) {}
     });
 
     client.sendText = (jid, text, quoted = "", options) => client.sendMessage(jid, { text, ...options }, { quoted });
@@ -1734,12 +1753,12 @@ async function startToxic() {
       return trueFileName;
     };
 
-    global._toxicIsStarting = false;
+    global._animeIsStarting = false;
   } catch (error) {
     console.log('❌ [START ANIME-MD ERROR]:', error);
-    global._toxicCurrentClient = null;
-    global._toxicIsStarting = false;
-    if (!global._toxicReconnectTimer) global._toxicReconnectTimer = setTimeout(() => { global._toxicReconnectTimer = null; startToxic(); }, 5000);
+    global._animeCurrentClient = null;
+    global._animeIsStarting = false;
+    if (!global._animeReconnectTimer) global._animeReconnectTimer = setTimeout(() => { global._animeReconnectTimer = null; startAnime(); }, 5000);
   }
 }
 
@@ -1787,11 +1806,25 @@ setInterval(() => {
 startBackupInterval();
 // Flush encrypted DB backup on process stop (additive; does not call process.exit)
 try {
-  const _backupOnce = () => { try { backupNow().catch(() => {}); } catch {} };
-  process.once('SIGTERM', _backupOnce);
-  process.once('SIGINT', _backupOnce);
+  const _backupAndExit = () => {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      process.exit(0);
+    };
+    const safety = setTimeout(finish, 2500);
+    if (typeof safety.unref === 'function') safety.unref();
+    try {
+      Promise.resolve(backupNow()).catch(() => {}).finally(finish);
+    } catch {
+      finish();
+    }
+  };
+  process.once('SIGTERM', _backupAndExit);
+  process.once('SIGINT', _backupAndExit);
 } catch {}
-startToxic();
+startAnime();
 
 // Anime-MD Telegram pairing (optional companion — never crashes Ultimate)
 // Delay a few seconds so the main WhatsApp socket can initialize first.
@@ -1809,7 +1842,7 @@ setTimeout(async () => {
 }, 4000);
 
 
-export { startToxic, invalidateSettingsCache, cacheLidPhone, lidPhoneCache, phoneLidCache, getCleanNumber, getDisplayNumber, resolvePhoneFromLid, resolvePhoneFromLidAsync, resolveSenderFromGroup, autoScanGroupsForSudo };
+export { startAnime, invalidateSettingsCache, cacheLidPhone, lidPhoneCache, phoneLidCache, getCleanNumber, getDisplayNumber, resolvePhoneFromLid, resolvePhoneFromLidAsync, resolveSenderFromGroup, autoScanGroupsForSudo };
 
 fs.watchFile(fileURLToPath(import.meta.url), () => {
   fs.unwatchFile(fileURLToPath(import.meta.url));

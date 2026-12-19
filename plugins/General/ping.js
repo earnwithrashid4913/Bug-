@@ -25,7 +25,7 @@ export default {
     aliases: ['p', 'speed', 'latency', 'response', 'pong'],
     description: 'Checks the bot response time and server status',
     run: async (context) => {
-        const { client, m, toxicspeed, prefix } = context;
+        const { client, m, latencySpeed, prefix } = context;
         const bName = botname || 'Anime-MD';
         try {
             await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -33,7 +33,7 @@ export default {
 
             const startTime = Date.now();
             const latency = Date.now() - startTime;
-            const responseSpeed = (toxicspeed || latency / 1000 || 0.0094).toFixed(4);
+            const responseSpeed = (latencySpeed || latency / 1000 || 0.0094).toFixed(4);
 
             const formatUptime = (seconds) => {
                 const d = Math.floor(seconds / 86400);

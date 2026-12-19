@@ -2,7 +2,7 @@ import { sendButtons } from '../../utils/buttonHelper.js';
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
-if (!global._toxicPinPending) global._toxicPinPending = new Map();
+if (!global._animePinPending) global._animePinPending = new Map();
 
 const parseDuration = (input) => {
     const m = String(input).toLowerCase().match(/^(\d+)\s*(s|m|h|d)$/);
@@ -71,10 +71,10 @@ export default {
                 fromMe: m.quoted.fromMe || false,
                 participant: m.quoted.sender
             };
-            global._toxicPinPending.set(m.chat, { key: pendingKey, ts: Date.now() });
+            global._animePinPending.set(m.chat, { key: pendingKey, ts: Date.now() });
             setTimeout(() => {
-                const p = global._toxicPinPending.get(m.chat);
-                if (p && Date.now() - p.ts > 5 * 60 * 1000) global._toxicPinPending.delete(m.chat);
+                const p = global._animePinPending.get(m.chat);
+                if (p && Date.now() - p.ts > 5 * 60 * 1000) global._animePinPending.delete(m.chat);
             }, 5 * 60 * 1000);
 
             if (!time) {
@@ -83,7 +83,7 @@ export default {
             }
         }
 
-        const pending = global._toxicPinPending.get(m.chat);
+        const pending = global._animePinPending.get(m.chat);
         const messageKey = pending?.key || (m.quoted ? {
             remoteJid: m.chat,
             id: m.quoted.id,
@@ -101,7 +101,7 @@ export default {
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
         try {
             await client.sendMessage(m.chat, { pin: messageKey, type: 1, time: pinTime });
-            global._toxicPinPending.delete(m.chat);
+            global._animePinPending.delete(m.chat);
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
             await sendInteractive(client, m, fmt(`📌 Message pinned!\nDuration: ${durationLabel(pinTime)}`));
         } catch (error) {

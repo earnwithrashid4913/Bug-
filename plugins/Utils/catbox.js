@@ -28,7 +28,7 @@ export default {
             const buff = await q.download();
             const mime = q.mimetype || 'application/octet-stream';
             const ext = mime.split('/')[1]?.split(';')[0]?.replace('jpeg','jpg') || 'bin';
-            const filename = `toxic_${Date.now()}.${ext}`;
+            const filename = `anime_${Date.now()}.${ext}`;
             const size = fmtSize(buff.length);
 
             await sendInteractive(client, m, fmt(`Uploading ${filename} (${size}) to Catbox...`));

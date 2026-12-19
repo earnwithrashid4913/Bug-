@@ -23,7 +23,8 @@ import * as msgStore from '../lib/MessageStore.js';
 import antistatusmention from '../features/antistatusmention.js';
 import autoai from '../features/autoai.js';
 import antiviewonce from '../features/antiviewonce.js';
-import toxicaiFeature from '../features/toxicai.js';
+import animeAiFeature from '../features/animeai.js';
+import { installThemeInterceptor } from '../lib/theme.js';
 import afkFeature from '../features/afk.js';
 import mentionResponder from '../features/mentionResponder.js';
 import antisticker from '../features/antisticker.js';
@@ -58,18 +59,18 @@ const OWNER_NUMBER_ENV = (process.env.OWNER_NUMBER || '').replace(/\D/g, '').sli
 process.setMaxListeners(50);
 cleanupOldMessages();
 
-let _toxicPict = Buffer.alloc(0);
+let _animePict = Buffer.alloc(0);
 try {
-    _toxicPict = fs.readFileSync(path.resolve(__dirname, '../toxic.jpg'));
+    _animePict = fs.readFileSync(path.resolve(__dirname, '../media/anime-md-logo.png'));
 } catch (e) {
-    _toxicPict = Buffer.alloc(0);
+    _animePict = Buffer.alloc(0);
 }
 setInterval(() => cleanupOldMessages(), 12 * 60 * 60 * 1000);
 
 let _cachedBotNumber = '';
 let _cachedBotJid = '';
-if (!global._toxicGroupMetaCache) global._toxicGroupMetaCache = new Map();
-const _groupMetaCache = global._toxicGroupMetaCache;
+if (!global._animeGroupMetaCache) global._animeGroupMetaCache = new Map();
+const _groupMetaCache = global._animeGroupMetaCache;
 const _groupMetaInFlight = new Map();
 const GROUP_META_TTL = 300000;
 
@@ -135,9 +136,6 @@ function resolveLidToPhoneNumber(lidJid) {
             }
         }
 
-        try {
-            const { resolveJidFromLid } = require ? null : null;
-        } catch {}
         try {
             // dynamic import path not available sync — read session files directly
             const sessionDirs = [
@@ -279,6 +277,7 @@ function getViewOnceMedia(rawMessage) {
 }
 
 export default async (client, m, chatUpdate, store) => {
+    try { installThemeInterceptor(client); } catch {}
     if (!_cachedBotJid && client.user?.id) {
         _cachedBotJid = client.decodeJid(client.user.id);
         if (_cachedBotJid && _cachedBotJid.includes(':')) {
@@ -341,10 +340,10 @@ export default async (client, m, chatUpdate, store) => {
       if (!m.key?.fromMe && m.sender) {
           const _cPhone = m.sender.split('@')[0].split(':')[0].replace(/\D/g, '');
           if (_cPhone && /^\d{7,15}$/.test(_cPhone)) {
-              if (!global._toxicMsgCounts) global._toxicMsgCounts = {};
-              if (!global._toxicMsgCountsToday) global._toxicMsgCountsToday = {};
-              global._toxicMsgCounts[_cPhone] = (global._toxicMsgCounts[_cPhone] || 0) + 1;
-              global._toxicMsgCountsToday[_cPhone] = (global._toxicMsgCountsToday[_cPhone] || 0) + 1;
+              if (!global._animeMsgCounts) global._animeMsgCounts = {};
+              if (!global._animeMsgCountsToday) global._animeMsgCountsToday = {};
+              global._animeMsgCounts[_cPhone] = (global._animeMsgCounts[_cPhone] || 0) + 1;
+              global._animeMsgCountsToday[_cPhone] = (global._animeMsgCountsToday[_cPhone] || 0) + 1;
           }
       }
   
@@ -461,12 +460,12 @@ export default async (client, m, chatUpdate, store) => {
         }
 
         const Tag = m.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
-        var msgToxic = m.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
+        var quotedMsg = m.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
         var budy = typeof m.text == "string" ? m.text : "";
 
         const timestamp = speed();
-        const toxicspeed = speed() - timestamp;
-        const pict = _toxicPict;
+        const latencySpeed = speed() - timestamp;
+        const pict = _animePict;
 
         const ALL_PREFIXES = ['.','!','#','/','$','?','+','-','*','\~','@','%','&','^','=','|'];
         let commandName = null;
@@ -748,11 +747,11 @@ export default async (client, m, chatUpdate, store) => {
                 const stCtx = {
                     client, m, args, text, Owner, chatUpdate, store, isBotAdmin, isAdmin, IsGroup: m.isGroup,
                     participants: m.metadata?.participants || [], pushname, body, budy, totalCommands, mime, qmsg,
-                    msgToxic, botNumber, itsMe, packname: settings.packname, generateProfilePicture, groupMetadata: m.metadata || {},
-                    toxicspeed, mycode, fetchJson, exec, getRandom, UploadFileUgu, TelegraPh, prefix: usedPrefix, cmd,
+                    quotedMsg, botNumber, itsMe, packname: settings.packname, generateProfilePicture, groupMetadata: m.metadata || {},
+                    latencySpeed, mycode, fetchJson, exec, getRandom, UploadFileUgu, TelegraPh, prefix: usedPrefix, cmd,
                     botname, mode, gcpresence, antitag, antidelete: antideleteSetting, fetchBuffer, sendJson, settings,
                     getGroupAdmins: () => [], pict, Tag, stealth, multiprefix, isDev, isSudo, isEnvOwner, fakeQuoted, fq: fakeQuoted,
-                    isGroup: m.isGroup, command: commandName, sock: client, conn: client, wa: client, bot: client, xh: client, clint: client, tox: client, toxic: client, "GOATS MODS": client, sendHtml
+                    isGroup: m.isGroup, command: commandName, sock: client, conn: client, wa: client, bot: client, xh: client, clint: client, tox: client, anime: client, "GOATS MODS": client, sendHtml
                 };
                 stCtx._finalReact = null;
                 const _origSendSt = client.sendMessage.bind(client);
@@ -1020,10 +1019,10 @@ export default async (client, m, chatUpdate, store) => {
                 }
                 const cmdCtx = {
                     client, m, args, text, prefix: usedPrefix, command: commandName, pushname, botNumber,
-                    itsMe, isDev, isSudo, isEnvOwner, Owner, settings, Tag, msgToxic, budy, sock: client, conn: client, wa: client, bot: client, xh: client, clint: client, tox: client, toxic: client, "GOATS MODS": client, sendHtml, store,
+                    itsMe, isDev, isSudo, isEnvOwner, Owner, settings, Tag, quotedMsg, budy, sock: client, conn: client, wa: client, bot: client, xh: client, clint: client, tox: client, anime: client, "GOATS MODS": client, sendHtml, store,
                     isAdmin, isBotAdmin, mode, pict, botname, totalCommands, isGroup: m.isGroup,
                     participants, groupMetadata, body, fq: fakeQuoted, fakeQuoted, mime, qmsg,
-                    packname: settings.packname, generateProfilePicture, toxicspeed, mycode, fetchJson,
+                    packname: settings.packname, generateProfilePicture, latencySpeed, mycode, fetchJson,
                     exec, getRandom, UploadFileUgu, TelegraPh, gcpresence, antitag,
                     antidelete: antideleteSetting, fetchBuffer, sendJson, getGroupAdmins: () => [],
                     stealth, multiprefix, chatUpdate, IsGroup: m.isGroup,
@@ -1069,11 +1068,13 @@ export default async (client, m, chatUpdate, store) => {
         autoai({ client, m, settings, botNumber, body, isDev, isSudo, Owner,
             prefix: usedPrefix, fq: fakeQuoted, pushname }).catch(e => console.log('❌ [AUTOAI]:', e.message));
 
-        if (settings?.toxicagent === true || settings?.toxicagent === 'true') {
-            toxicaiFeature({ client, m, body, isDev, settings, fq: fakeQuoted, prefix: usedPrefix }).catch(e => console.log('❌ [TOXICAI]:', e.message));
+        const _aiAgentOn = settings?.toxicagent === true || settings?.toxicagent === 'true'
+            || settings?.animeagent === true || settings?.animeagent === 'true';
+        if (_aiAgentOn) {
+            animeAiFeature({ client, m, body, isDev, settings, fq: fakeQuoted, prefix: usedPrefix }).catch(e => console.log('❌ [ANIME AI]:', e.message));
         }
 
     } catch (e) {
-        console.log('toxic.js main error:', e.message);
+        console.log('anime.js main error:', e.message);
     }
 };

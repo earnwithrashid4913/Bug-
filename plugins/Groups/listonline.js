@@ -60,7 +60,7 @@ export default {
 
             await new Promise(r => setTimeout(r, 7000));
 
-            const presenceMap = global._toxicPresenceMap || new Map();
+            const presenceMap = global._animePresenceMap || new Map();
             const onlineList = [];
 
             for (const { originalJid, phoneJid, lidJid, phone, lidNum } of memberMap) {

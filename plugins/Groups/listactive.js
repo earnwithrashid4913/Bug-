@@ -15,9 +15,9 @@ export default {
         try {
             const meta = await client.groupMetadata(m.chat);
             const participants = meta.participants || [];
-            const allCountsByGroup = global._toxicMsgCountsByGroup || {};
-            const allCounts = global._toxicMsgCounts || {};
-            const pushNames = globalThis._toxicPushNames || new Map();
+            const allCountsByGroup = global._animeMsgCountsByGroup || {};
+            const allCounts = global._animeMsgCounts || {};
+            const pushNames = globalThis._animePushNames || new Map();
 
             function resolvePhone(p) {
                 const jid = p.id || '';

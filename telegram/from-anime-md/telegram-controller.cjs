@@ -444,24 +444,29 @@ function pairingLoadingBox(numberDisplay, frame, stage = 'PREPARING') {
 // single-use warning is added, because a code posted in a public chat is
 // visible to every member.
 function codeReadyBox({ displayCode, numberDisplay, expiresAt }, { ttlMinutes = 5, public: isPublic = false } = {}) {
-  const minutes = Number.isFinite(expiresAt)
-    ? Math.max(1, Math.ceil((expiresAt - Date.now()) / 60_000))
+  const expiresAtMs = Number(expiresAt);
+  const hasExpiry = Number.isFinite(expiresAtMs);
+  const minutes = hasExpiry
+    ? Math.max(1, Math.ceil((expiresAtMs - Date.now()) / 60_000))
     : ttlMinutes;
-  return box('ANIME MD • PAIRING CODE', [
+  const untilLine = hasExpiry
+    ? `⏳ Valid until: ${formatTime(new Date(expiresAtMs))} (about ${minutes} minute${minutes === 1 ? '' : 's'})`
+    : `⏳ Valid: about ${minutes} minute${minutes === 1 ? '' : 's'}`;
+  return box('✦ ANIME-MD ✦ PAIRING CODE', [
     '',
-    '✅ Pairing Code Ready',
+    '✦ PAIRING CODE READY',
     '',
     `🔐 CODE: ${displayCode}`,
     `📱 Number: ${numberDisplay}`,
-    `⏳ Valid: about ${minutes} minute${minutes === 1 ? '' : 's'}`,
+    untilLine,
     '',
-    'WhatsApp → Linked Devices →',
-    'Link a Device →',
-    'Link with phone number',
+    '▸ WhatsApp → Linked Devices',
+    '▸ Link a Device',
+    '▸ Link with phone number',
     '',
     isPublic
       ? '⚠️ Single use — link it now. The code works once.'
-      : 'This code was issued by WhatsApp itself and is valid once.'
+      : 'This code was issued by WhatsApp itself and works once.'
   ]);
 }
 

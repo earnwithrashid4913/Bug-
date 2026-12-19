@@ -8,7 +8,7 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
 import { FOOTER } from '../../lib/brand.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const MENU_IMG = path.resolve(__dirname, '../../toxic.jpg');
+const MENU_IMG = path.resolve(__dirname, '../../media/anime-md-logo.png');
 
 async function makeThumb(buf) {
   if (!buf?.length) return null;
@@ -84,7 +84,7 @@ export default {
       } catch {}
       if (!imgBuf?.length) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-        return sendInteractive(client, m, `╭─❏ 「 JPM」\n│ Menu image missing (toxic.jpg).\n╰───────────────\n${FOOTER}`);
+        return sendInteractive(client, m, `╭─❏ 「 JPM」\n│ Menu image missing (media/anime-md-logo.png).\n╰───────────────\n${FOOTER}`);
       }
 
       const jpgthumb = await makeThumb(imgBuf);

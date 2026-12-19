@@ -15,8 +15,8 @@ export default {
         try {
             const meta = await client.groupMetadata(m.chat);
             const participants = meta.participants || [];
-            const byGroup = global._toxicStickerCountsByGroup || {};
-            const all = global._toxicStickerCounts || {};
+            const byGroup = global._animeStickerCountsByGroup || {};
+            const all = global._animeStickerCounts || {};
 
             function resolvePhone(p) {
                 const jid = p.id || '';

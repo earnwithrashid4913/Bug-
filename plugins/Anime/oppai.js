@@ -1,4 +1,4 @@
-import { getAnime } from '../../lib/toxicApi.js';
+import { getAnime } from '../../lib/animeApi.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 export default {
